@@ -101,7 +101,9 @@ function cloudTick(force){if(!CLD||!CLM)return;const t=performance.now();if(!for
 // ground height samples around a site; a site is rebuilt only when these change (they rarely do: sea level, ice, seafloor toggles)
 function siteHS(s){const o=[];for(const a of[-.4,0,.4])for(const c of[-.4,0,.4])o.push(hAt0(s.lat+a,s.lon+c));return o}
 function siteHMoved(s){const h=siteHS(s),o=s.hs;s.hs=h;if(!o)return true;for(let i=0;i<9;i++)if(Math.abs(h[i]-o[i])>1e-5)return true;return false}
-function updGlobeHeights(){const p=globeGeo.attributes.position.array;for(let i=0;i<p.length/3;i++){const x=DIRS[i*3],y=DIRS[i*3+1],z=DIRS[i*3+2];const q=ll(x,y,z);let r=R+hAt0(q[0],q[1]);if(SEAFLOOR&&r<R){r-=sdAt(q[0],q[1])}p[i*3]=x*r;p[i*3+1]=y*r;p[i*3+2]=z*r}globeGeo.attributes.position.needsUpdate=true;globeGeo.computeVertexNormals();
+// lat/lon of every globe vertex, worked out once (the same numbers ll() gives, without making 131,841 arrays per height update)
+let GLL=null;function globeLL(){if(GLL)return GLL;const n=DIRS.length/3;GLL=new Float64Array(n*2);for(let i=0;i<n;i++){const q=ll(DIRS[i*3],DIRS[i*3+1],DIRS[i*3+2]);GLL[i*2]=q[0];GLL[i*2+1]=q[1]}return GLL}
+function updGlobeHeights(){const p=globeGeo.attributes.position.array,L=globeLL();for(let i=0;i<p.length/3;i++){const x=DIRS[i*3],y=DIRS[i*3+1],z=DIRS[i*3+2];const la=L[i*2],lo=L[i*2+1];let r=R+hAt0(la,lo);if(SEAFLOOR&&r<R){r-=sdAt(la,lo)}p[i*3]=x*r;p[i*3+1]=y*r;p[i*3+2]=z*r}globeGeo.attributes.position.needsUpdate=true;globeGeo.computeVertexNormals();
  for(const s of S)if(s.built&&siteHMoved(s))s.dirty=true;if(HRP){const P=HRP;HRP=null;hrBuild(P.c,P.ci,P.cj)}}
 
 // geometry library

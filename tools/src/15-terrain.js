@@ -123,6 +123,7 @@ const MEDR=[[39,10,6,16],[36,-120.5,4.5,3],[-34,-71,3.5,1.8],[-33.8,19.5,1.8,3],
 function coastal(k){const i=k%GW,j=(k/GW)|0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const jj=j+b;if(jj<0||jj>=GH)continue;if(!LAND[jj*GW+(i+a+GW)%GW])return true}return false}
 let SEAS=0,SEASM=-1;function season(){const d=new Date(),doy=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5;SEAS=Math.cos(2*Math.PI*(doy-15)/365);return d.getUTCMonth()}
 const EC=new Float32Array(N),REEFS=[[-18,147,8,4],[18,-78,5,12],[22,37.5,8,2.5],[-2,125,9,13],[4,73.3,4,1.5],[-17,-150,4,8]];
+let RELCS=null;
 function applyClimate(Y,force){
  const paleo=Y<-3e6,warm=clamp((Y-2000)/100,0,1);let sea=0,ice=0,g=0;
  if(paleo){const sig='p'+Math.floor(Y/4e5);if(!force&&CLIM.sig===sig)return false;if(!PDEM&&typeof loadPaleoDEM==='function'&&simY<-5e6)setTimeout(loadPaleoDEM,0);ICEK2=-1;CLIM={sig,sea:0,ice:0,g:0};paleoMap(Y)}
@@ -161,8 +162,10 @@ function applyClimate(Y,force){
  // snow line by latitude (about 5 km near the equator, 3 km in the Alps, 1.5 km in Norway), lower in winter and ice ages, higher as it warms
  for(let y=0;y<TH;y++){const lat=90-(y+.5)/TH*180,al=Math.abs(lat),w=lat>0?SEAS:-SEAS;const sb=Math.exp(-(al-31)*(al-31)/72);SNL[y]=Math.max(.15,5.0-Math.max(0,al-22)*.105+1.3*sb-(w>0?.75*w:.35*w)*(1-.6*sb)-(CLIM.ice||0)*1.1+(CLIM.w||0)*.5)}
  // shaded relief: light from the north-west so mountains, ridges and valleys stand out at every height
- RELR.set(RELF);{const W=TW,H=TH,src=RELF,tmp=RELT,rr=4;for(let pass=0;pass<2;pass++){for(let y=0;y<H;y++){let s=0;const o=y*W;for(let x=-rr;x<=rr;x++)s+=Math.max(0,src[o+(x+W)%W]);for(let x=0;x<W;x++){tmp[o+x]=s/(2*rr+1);s+=Math.max(0,src[o+(x+rr+1)%W])-Math.max(0,src[o+(x-rr+W)%W])}}
-  for(let x=0;x<W;x++){let s=0;for(let y=-rr;y<=rr;y++)s+=tmp[clamp(y,0,H-1)*W+x];for(let y=0;y<H;y++){const k=y*W+x;const v=s/(2*rr+1);src[k]=src[k]<0?-1:v;s+=tmp[Math.min(H-1,y+rr+1)*W+x]-tmp[Math.max(0,y-rr)*W+x]}}}}
+ RELR.set(RELF);{const W=TW,H=TH,src=RELF,tmp=RELT,rr=4;for(let pass=0;pass<2;pass++){for(let y=0;y<H;y++){let s=0;const o=y*W;for(let x=-rr;x<=rr;x++)s+=Math.max(0,src[o+(x+W)%W]);for(let x=0;x<W;x++){tmp[o+x]=s/(2*rr+1);const xa=x+rr+1,xb=x-rr;s+=Math.max(0,src[o+(xa<W?xa:xa-W)])-Math.max(0,src[o+(xb>=0?xb:xb+W)])}}
+  // column pass row by row (one running sum per column): same sums in the same order as a column-at-a-time pass, but reads memory in order (about 4x faster)
+  const cs=RELCS||(RELCS=new Float64Array(W));cs.fill(0);for(let y=-rr;y<=rr;y++){const o=clamp(y,0,H-1)*W;for(let x=0;x<W;x++)cs[x]+=tmp[o+x]}
+  for(let y=0;y<H;y++){const o=y*W,oa=Math.min(H-1,y+rr+1)*W,ob=Math.max(0,y-rr)*W;for(let x=0;x<W;x++){const k=o+x;src[k]=src[k]<0?-1:cs[x]/(2*rr+1);cs[x]+=tmp[oa+x]-tmp[ob+x]}}}}
  for(let y=1;y<TH-1;y++){const cl=Math.max(.2,Math.cos((90-(y+.5)/TH*180)*DEG));for(let x=0;x<TW;x++){const k=y*TW+x,h=RELF[k];if(h<0)continue;const xl=x?k-1:k+TW-1,xr=x<TW-1?k+1:k-TW+1;
   const hl=RELF[xl]<0?h:RELF[xl],hr=RELF[xr]<0?h:RELF[xr],hu=RELF[k-TW]<0?h:RELF[k-TW],hd=RELF[k+TW]<0?h:RELF[k+TW];
   const gx=(hr-hl)/cl,gy=hd-hu,s=clamp(1+(-gx*.7-gy*.7)*-RELK+h*.04,.66,1.38),p=k*4;

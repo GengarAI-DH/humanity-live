@@ -1,6 +1,10 @@
 [
  {
   "when": "Nov 28",
+  "text": "Smoother: the short freeze when the planet's colours update (new season, sea level or ice) is shorter, and switching quality levels re-shapes the globe about twice as fast."
+ },
+ {
+  "when": "Nov 28",
   "text": "Lighthouses: 5,370 real lighthouses from Wikidata now shine at night along the coasts, each from the year it dates from until it closed, flashing its own recorded light pattern at the real speed (before 1800 they burn as steady fires). Tap one for its light, heights and dates. 28 of the oldest become Lighthouse cards, and 16 record-breaking towers (Eiffel Tower to Burj Khalifa) become Record tower cards."
  },
  {
@@ -154,9 +158,5 @@
  {
   "when": "Nov 27",
   "text": "Behind the scenes: the owner can now preview any era on their own device to check how it looks, without touching the shared live world. Visiting any era for everyone opens after the first live run."
- },
- {
-  "when": "Nov 27",
-  "text": "Realism fixes: oaks and maples no longer grow in the dinosaur age (oaks first appear about 56 million years ago, maples about 61), and the South American sabre-tooth Smilodon populator, the giant sloth Lestodon and the short-faced bear Arctotherium now die out at the end of the Ice Age instead of living on to today."
  }
 ]
