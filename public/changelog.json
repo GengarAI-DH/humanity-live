@@ -1,6 +1,10 @@
 [
  {
   "when": "Nov 28",
+  "text": "Real night lights: from 1880 on, the night side of the planet glows with the real pattern of city lights, roads and coasts seen from space (NASA Black Marble 2016). Earlier and later years scale each region by its city populations then, so the US, Europe and Japan light up first and Asia and Africa brighten later."
+ },
+ {
+  "when": "Nov 28",
   "text": "Animals no longer pile up on one spot when you zoom in: each one keeps its own place in its herd or pack, spaced by its real body size, and animals that drift too close step apart. Also: elm trees no longer grow in the dinosaur age (the oldest elm fossils are from after the asteroid), and the download queue the world-builders use no longer stalls every afternoon."
  },
  {
@@ -154,9 +158,5 @@
  {
   "when": "Nov 27",
   "text": "Play as an animal: tap a wild animal and choose \"Play as this animal\" to walk, run, graze or hunt as it, with a hunger bar. Other animals react to you by the same researched rules, so predators may come for you."
- },
- {
-  "when": "Nov 27",
-  "text": "Animals now say what they actually eat: predators list the real prey and carcasses they fed on, with the research it comes from (for example T. rex: Edmontosaurus, Triceratops). Plant diets are being researched next."
  }
 ]

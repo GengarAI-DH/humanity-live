@@ -36,7 +36,7 @@ function makeGlobe(){
  // water is a mirror for the sun: a sharp, bright glint on open water only (the specular map is dark on land and sea ice)
  const gm=new THREE.MeshPhongMaterial({map:globeTex,specularMap:specTex,specular:0x262c34,shininess:150});
  // close-up ground detail: a fine tiling grain on land that fades in as the camera gets low, so the ground stays crisp instead of blurry
- const DT=detailTex();gm.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:DT};sh.fragmentShader='uniform sampler2D detailMap;\n'+sh.fragmentShader.replace('#include <specularmap_fragment>',`#include <specularmap_fragment>
+ const DT=detailTex();gm.onBeforeCompile=sh=>{sh.uniforms.detailMap={value:DT};nlInit(sh);sh.fragmentShader='uniform sampler2D detailMap;\n'+NLF(sh.fragmentShader).replace('#include <specularmap_fragment>',`#include <specularmap_fragment>
   { float land=1.-smoothstep(.12,.3,specularStrength); float dist=length(vViewPosition);
     vec4 d1=texture2D(detailMap,vUv*vec2(1536.,768.)),d2=texture2D(detailMap,vUv*vec2(192.,96.));
     float nearF=1.-smoothstep(2.,14.,dist),midF=1.-smoothstep(10.,90.,dist);
@@ -87,6 +87,32 @@ let clouds,CLD=null,CLM=null;
 // 2-degree grid in tex/clouds.jpg (tools/cloudclim.py). Shows the ITCZ band moving north in July and south in January, the clear Sahara,
 // Arabia and Australia, the Indian and West African monsoons, the stormy Southern Ocean. In each place the cloud pattern covers that share of the sky.
 // Before 10,000 BC the continents' climate differed, so only the month's average by latitude is used (the real belts, no modern regional detail).
+// ---- night lights: NASA Black Marble 2016 (public domain; Suomi NPP VIIRS day/night band, NASA Earth Observatory) ----
+// public/tex/lights.jpg is the 2016 composite with the dark land/sea base removed (2048x1024, square root of brightness).
+// Earlier and later years scale it per 2-degree cell by how many people live in that cell's cities then compared with 2016
+// (cityPop) and by an approximate curve for the spread of electric light (none before 1880, about half the 2016 level in the
+// 1960s); so the US, Europe and Japan glow first and East and South Asia and Africa light up later, as they did.
+// Lights show only on the night side, fading in through dusk; the clouds above dim them.
+const NL={u:{nlMap:{value:null},nlEra:{value:null},nlOn:{value:0}},img:0,G:null,P16:null,k:''};
+const NLE=[[1880,0],[1900,.06],[1920,.15],[1940,.28],[1960,.48],[1980,.7],[2000,.9],[2016,1]];
+function nlInit(sh){if(!NL.u.nlMap.value){const z=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat);z.needsUpdate=true;NL.u.nlMap.value=z;
+  const g=new THREE.DataTexture(new Uint8Array(180*90*4),180,90,THREE.RGBAFormat);g.magFilter=g.minFilter=THREE.LinearFilter;g.wrapS=THREE.RepeatWrapping;g.needsUpdate=true;NL.u.nlEra.value=g;NL.G=g}
+ sh.uniforms.nlMap=NL.u.nlMap;sh.uniforms.nlEra=NL.u.nlEra;sh.uniforms.nlOn=NL.u.nlOn;sh.uniforms.nlSun=window.__ATMU?window.__ATMU.uSun:{value:new THREE.Vector3(1,0,0)};
+ sh.vertexShader='varying vec3 vNlW;\n'+sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n vNlW=position;')}
+const NLF=f=>'uniform sampler2D nlMap,nlEra;uniform float nlOn;uniform vec3 nlSun;varying vec3 vNlW;\n'+f.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ if(nlOn>0.){ float nt=smoothstep(.06,-.1,dot(normalize(vNlW),nlSun)); if(nt>0.){ float l=texture2D(nlMap,vUv).r; l*=l; float e=texture2D(nlEra,vUv).r*2.;
+  totalEmissiveRadiance+=vec3(1.,.73,.4)*min(l*e*1.25,1.)*nt*nlOn; } }`);
+function nlTick(){const Y=simY;if(Y<1880||!NL.G){NL.u.nlOn.value=0;return}
+ if(!NL.img){NL.img=1;new THREE.TextureLoader().load('tex/lights.jpg',t=>{t.anisotropy=4;NL.u.nlMap.value=t;NL.img=2;NL.k=''},undefined,()=>{NL.img=3})}
+ if(NL.img!==2){NL.u.nlOn.value=0;return}
+ NL.u.nlOn.value=lerp(.55,1,clamp((cam.alt-2)/10,0,1));
+ const k=Math.floor(Y)+(CITY?'c':'');if(k===NL.k)return;NL.k=k;const d=NL.G.image.data,E=pw(NLE,Math.min(Y,2016)),wr=clamp(worldPop(Y)/worldPop(2016),0,1.6);
+ let P=null,P16=NL.P16;if(CITY){P=nlCells(Y);if(!P16)P16=NL.P16=nlCells(2016)}
+ const v=new Float32Array(180*90);for(let i=0;i<16200;i++)v[i]=E*(P&&P16[i]>0?clamp(P[i]/P16[i],0,1.6):wr);
+ for(let j=0;j<90;j++)for(let i=0;i<180;i++){const c=j*180+i;let s=0;for(const[di,dj]of [[1,0],[-1,0],[0,1],[0,-1]])s+=v[clamp(j+dj,0,89)*180+(i+di+180)%180];
+  d[c*4]=d[c*4+1]=d[c*4+2]=Math.round(clamp((v[c]*.6+s*.1)/2,0,1)*255);d[c*4+3]=255}
+ NL.G.needsUpdate=true}
+function nlCells(Y){const P=new Float32Array(180*90),c=CITY;for(let i=0;i<c.n;i++){const p=cityPop(i,Y);if(!p)continue;P[clamp(Math.floor((c.lat[i]+90)/2),0,89)*180+clamp(Math.floor((c.lon[i]+180)/2),0,179)]+=p}return P}
 async function loadCloudClim(){if(CLM)return;try{const r=await fetch('tex/clouds.jpg');if(!r.ok)return;const b=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=180;c.height=1080;const x=c.getContext('2d');x.drawImage(b,0,0);const d=x.getImageData(0,0,180,1080).data,m=new Float32Array(180*1080);for(let i=0;i<m.length;i++)m[i]=d[i*4]/255;CLM=m;CLD.key='';cloudTick(1)}catch(e){}}
 function cloudPaint(G){if(!CLD)return;const{ci,N,q}=CLD,D=ci.data,nq=q.length-1;
  for(let y=0;y<512;y++){const lat=90-(y+.5)/512*180,gy=clamp((90-lat)/2-.5,0,89),y0=Math.floor(gy),y1=Math.min(89,y0+1),fy=gy-y0;
