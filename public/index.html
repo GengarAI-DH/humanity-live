@@ -496,7 +496,7 @@ function applyClimate(Y,force){
  const paleo=Y<-3e6,warm=clamp((Y-2000)/100,0,1);let sea=0,ice=0,g=0;
  if(paleo){const sig='p'+Math.floor(Y/4e5);if(!force&&CLIM.sig===sig)return false;if(!PDEM&&typeof loadPaleoDEM==='function'&&simY<-5e6)setTimeout(loadPaleoDEM,0);ICEK2=-1;CLIM={sig,sea:0,ice:0,g:0};paleoMap(Y)}
  else{if(Y<-70000){const ph=Math.sin(2*Math.PI*(Y+20000)/100000);ice=clamp(.45+.5*ph,0,1)*clamp((Y+3e6)/4e5,0,1);sea=ice*.1}else{sea=pw(SEA,Y);ice=pw(ICEF,Y);g=pw(GRN,Y)}
-  const ls=lakeSig(Y);if(!force&&!CLIM.sig&&Math.abs(sea-CLIM.sea)<.004&&Math.abs(ice-CLIM.ice)<.04&&Math.abs(g-CLIM.g)<.08&&Math.abs(warm-(CLIM.w||0))<.05&&ls===CLIM.ls)return false;
+  const ls=lakeSig(Y)+'|'+plvSig(Y);if(!force&&!CLIM.sig&&Math.abs(sea-CLIM.sea)<.004&&Math.abs(ice-CLIM.ice)<.04&&Math.abs(g-CLIM.g)<.08&&Math.abs(warm-(CLIM.w||0))<.05&&ls===CLIM.ls)return false;
   ICEK2=Y>-23050?((1950-Y)/500):ice>.001?(1950-ICEY(ice))/500:-1;
   CLIM={sea,ice,g,w:warm,ls};EC.set(E0);bfs(k=>!!LAND[k],DIST);
   for(let k=0;k<N;k++){const j=(k/GW)|0,lat=latOf(j),E=E0[k],land=E>-sea;
@@ -552,7 +552,8 @@ function applyClimate(Y,force){
   if(WATER){const P=(c)=>[(c[0]+180)/360*TW,(90-c[1])/180*TH];tctx.fillStyle='rgb(52,104,146)';for(const h of WATER.h||[]){const a=lakeH(h,Y);if(a<=0)continue;tctx.globalAlpha=a;tctx.beginPath();h[3].forEach((c,i)=>{const[X,Yp]=P(c);i?tctx.lineTo(X,Yp):tctx.moveTo(X,Yp)});tctx.closePath();tctx.fill()}
    for(const l of WATER.l){const a=l[0]>8?0:lakeA(l[1],Y);if(a<=0||lakeIce(l[2]))continue;tctx.globalAlpha=a;tctx.beginPath();let px=null;l[2].forEach((c,i)=>{const[X,Yp]=P(c);if(i&&Math.abs(X-px)>TW/2){tctx.moveTo(X,Yp)}else i?tctx.lineTo(X,Yp):tctx.moveTo(X,Yp);px=X});tctx.closePath();tctx.fill()}tctx.globalAlpha=1;
    for(const r of WATER.r){tctx.strokeStyle='rgba(74,140,196,.95)';tctx.lineWidth=Math.max(.8,2.6-r[0]*.24);tctx.beginPath();let px=null;const ri=ICEK2>=0||(CLIM.ice||0)>0;r[1].forEach((c,i)=>{const[X,Yp]=P(c);if(ri&&iceAt(c[1],c[0])){px=null;return}if(px===null||Math.abs(X-px)>TW/2)tctx.moveTo(X,Yp);else tctx.lineTo(X,Yp);px=X});tctx.stroke()}}
-  else for(const r of RIVERS){tctx.lineWidth=1.4;tctx.beginPath();r.forEach((p,i)=>{const X=(p[1]+180)/360*TW,Yp=(90-p[0])/180*TH;i?tctx.lineTo(X,Yp):tctx.moveTo(X,Yp)});tctx.stroke()}}
+  else for(const r of RIVERS){tctx.lineWidth=1.4;tctx.beginPath();r.forEach((p,i)=>{const X=(p[1]+180)/360*TW,Yp=(90-p[0])/180*TH;i?tctx.lineTo(X,Yp):tctx.moveTo(X,Yp)});tctx.stroke()}
+  try{plvPaint(Y)}catch(e){}}
  // water mask for the ground scenes: whatever is painted as lake or river on land counts as water down there too
  try{const id=tctx.getImageData(0,0,TW,TH).data;if(!WMASK)WMASK=new Uint8Array(TW*TH);for(let k=0;k<TW*TH;k++){const p=k*4,r=id[p],g=id[p+1],b=id[p+2];WMASK[k]=RELF[k]>=0&&b>r+20&&b>=g&&b>45?1:0}}catch(e){}
  if(globeTex){globeTex.needsUpdate=true;specTex.needsUpdate=true}
@@ -565,6 +566,28 @@ const RESV={'Lake Mead':[1935,1938],'Lake Powell':[1963,1980],'Lake Nasser':[196
 function lakeA(n,Y){const r=RESV[n];if(!r)return 1;if(r[2]&&Y>=r[2])return clamp(1-(Y-r[2])*12,0,1);return clamp((Y-r[0])/(r[1]-r[0]),0,1)}
 function lakeH(h,Y){return clamp((h[2]-Y)/(h[2]-h[1]),0,1)}
 function lakeIce(c){const p=c[c.length>>1];return iceAt(p[1],p[0])}
+// ---- ice-age and green-Sahara lakes at their dated shorelines: Lake Bonneville and Lake Lahontan (Great Basin, Oviatt 2015;
+// Adams & Rhodes 2019) and Lake Mega-Chad (Armitage et al. 2015; shoreline ~330 m, Schuster et al. 2005), each filled from its basin
+// floor up to the dated lake level over NOAA ETOPO 2022 elevation (public/pluvial.json, lazy, only for 28,000 BC to AD 1000) ----
+let PLUV=null,plvT=0;
+const PLVL={bonneville:[[-28051,0],[-28050,1300],[-23050,1370],[-16060,1552],[-16050,1445],[-13550,1445],[-10050,1285],[-9650,1295],[-9400,1283],[-9399,0]],
+ lahontan:[[-28051,0],[-28050,1230],[-13550,1338],[-12550,1195],[-10050,1230],[-8550,1155],[-8549,0]],
+ megachad:[[-13051,0],[-13050,282],[-9050,330],[-3050,330],[-2750,286],[-1950,283],[-1949,0]],
+ bodele:[[-2751,0],[-2750,286],[950,168],[951,0]]};
+function plvLev(k,Y){return Y<-28100||Y>1000?0:pw(PLVL[k],Y)}
+function plvSig(Y){if(Y<-28100||Y>1000)return 0;let s='';for(const k in PLVL)s+=Math.round(plvLev(k,Y)/4)+',';return s}
+async function loadPluvial(){if(plvT)return;plvT=1;try{const r=await fetch('pluvial.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z}PLUV=d;CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
+// flood fill from each lake's seed to its level (4-neighbour, inside the grid); returns 1 per filled grid cell
+function plvMask(g,Y){const W=g.w,H=g.h,m=new Uint8Array(W*H);let any=0;for(const sd of g.s){const lev=plvLev(sd[0],Y);if(!(lev>0))continue;const q=(lev-g.z0)/g.dz;
+  const i0=Math.round((sd[2]-g.b[2])/(g.b[3]-g.b[2])*(W-1)),j0=Math.round((g.b[1]-sd[1])/(g.b[1]-g.b[0])*(H-1));if(i0<0||j0<0||i0>=W||j0>=H||g.z[j0*W+i0]>=q)continue;
+  const st=[j0*W+i0];m[st[0]]=1;any=1;while(st.length){const k=st.pop(),i=k%W,j=(k/W)|0;const nb=[i>0?k-1:-1,i<W-1?k+1:-1,j>0?k-W:-1,j<H-1?k+W:-1];for(const n of nb)if(n>=0&&!m[n]&&g.z[n]<q){m[n]=1;st.push(n)}}}
+ return any?m:null}
+function plvPaint(Y){if(Y<-28100||Y>1000)return;if(!PLUV){if(typeof loadPluvial==='function')setTimeout(loadPluvial,0);return}
+ for(const g of PLUV.L){const m=plvMask(g,Y);if(!m)continue;const W=g.w,H=g.h,b=g.b,x0=Math.floor((b[2]+180)/360*TW),x1=Math.ceil((b[3]+180)/360*TW),y0=Math.floor((90-b[1])/180*TH),y1=Math.ceil((90-b[0])/180*TH);
+  const id=tctx.getImageData(x0,y0,x1-x0,y1-y0),D=id.data,iw=x1-x0;
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let a=0;for(let s=0;s<4;s++){const lon=(x+.25+(s&1)*.5)/TW*360-180,lat=90-(y+.25+(s>>1)*.5)/TH*180,i=Math.round((lon-b[2])/(b[3]-b[2])*(W-1)),j=Math.round((b[1]-lat)/(b[1]-b[0])*(H-1));if(i>=0&&j>=0&&i<W&&j<H&&m[j*W+i])a+=.25}
+   if(!a)continue;a*=.94;const p=((y-y0)*iw+(x-x0))*4;D[p]=D[p]*(1-a)+48*a;D[p+1]=D[p+1]*(1-a)+100*a;D[p+2]=D[p+2]*(1-a)+142*a}
+  tctx.putImageData(id,x0,y0)}}
 function lakeSig(Y){if(Y<1590||Y>2030)return 0;let s=0;for(const n in RESV)s=s*7+Math.round(lakeA(n,Y)*4)|0;if(WATER&&WATER.h)for(const h of WATER.h)s=s*7+Math.round(lakeH(h,Y)*8)|0;return s}
 function hAt0(lat,lon){let gx=(lon+180)*2-.5,gy=(90-lat)*2-.5;const i0f=Math.floor(gx),fx=gx-i0f,j0=clamp(Math.floor(gy),0,GH-1),j1=Math.min(GH-1,j0+1),fy=clamp(gy-j0,0,1),i0=(i0f+GW)%GW,i1=(i0+1)%GW;
  return HG[j0*GW+i0]*(1-fx)*(1-fy)+HG[j0*GW+i1]*fx*(1-fy)+HG[j1*GW+i0]*(1-fx)*fy+HG[j1*GW+i1]*fx*fy}
