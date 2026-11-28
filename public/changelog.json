@@ -1,6 +1,10 @@
 [
  {
   "when": "Nov 28",
+  "text": "Animals no longer pile up on one spot when you zoom in: each one keeps its own place in its herd or pack, spaced by its real body size, and animals that drift too close step apart. Also: elm trees no longer grow in the dinosaur age (the oldest elm fossils are from after the asteroid), and the download queue the world-builders use no longer stalls every afternoon."
+ },
+ {
+  "when": "Nov 28",
   "text": "64 more extinct animals at their real fossil sites, filling the last 25 million years of Asia, Africa and the seas: Siwalik giraffids, hippos and the giant gharial Rhamphosuchus; Chinese and Greek Miocene hyenas, sabre-toothed cats, giant pigs and hornless rhinos; East African apes, buffalo and antelopes; island dwarfs of Majorca and Crete; Ice Age musk oxen, wild oxen and hunting dogs; and Miocene sharks, sperm whales, baleen whales, walruses, seals and sea cows."
  },
  {
@@ -154,9 +158,5 @@
  {
   "when": "Nov 27",
   "text": "Animals now say what they actually eat: predators list the real prey and carcasses they fed on, with the research it comes from (for example T. rex: Edmontosaurus, Triceratops). Plant diets are being researched next."
- },
- {
-  "when": "Nov 27",
-  "text": "Cleaner map: zoomed out you see only continents and oceans; country names appear as you zoom in and never pile up; cities appear when you get close, like Google Earth."
  }
 ]

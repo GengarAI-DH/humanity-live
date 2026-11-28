@@ -379,8 +379,15 @@ async function realWeather(url, ctx) {
 // Art files (3D models made for the site) may only be imported as kept files ("keep": "<name>"), served at /a/<name>.
 const ART_HOSTS = ["d2ol7oe51mr4n9.cloudfront.net"];
 const IMPORT_HOSTS = ["volcano.si.edu", "www.ngdc.noaa.gov", "ngdc.noaa.gov", "www.ncei.noaa.gov", "ncei.noaa.gov", "earthquake.usgs.gov", "paleobiodb.org", "training.paleobiodb.org", "whc.unesco.org", "query.wikidata.org", "www.wikidata.org", "api.gbif.org", "zenodo.org", "www.naturalearthdata.com", "naciscdn.org", "data.giss.nasa.gov", "www.ncdc.noaa.gov", "psl.noaa.gov", "www.nhc.noaa.gov", "www.spc.noaa.gov", "eonet.gsfc.nasa.gov", "ssd.jpl.nasa.gov", "cneos.jpl.nasa.gov", "www.lpi.usra.edu", "impact.uwo.ca", "api.iucnredlist.org", "en.wikipedia.org"];
-async function runImports(env) {
-  if (!env.IMPORTS) return; const list = await env.IMPORTS.list({ prefix: "job:", limit: 5 });
+// Cloudflare's free plan allows 1,000 KV list calls a day. Listing every minute (1,440 a day, plus the 10-minute cron) ran out every
+// afternoon and stalled the queue. Now: look every 3 minutes (480 a day), and while jobs are waiting keep working through them in the same run.
+async function runImports(env, when) {
+  if (!env.IMPORTS) return;
+  if (new Date(when || Date.now()).getUTCMinutes() % 3) return;
+  for (let round = 0; round < 4; round++) { const more = await runImportBatch(env); if (!more) break; }
+}
+async function runImportBatch(env) {
+  const list = await env.IMPORTS.list({ prefix: "job:", limit: 5 });
   for (const k of list.keys) {
     const id = k.name.slice(4); let job; try { job = JSON.parse(await env.IMPORTS.get(k.name)); } catch (e) { await env.IMPORTS.delete(k.name); continue; }
     let meta = { url: job.url, status: 0, type: "", size: 0, at: Date.now() }, body = new Uint8Array();
@@ -398,6 +405,7 @@ async function runImports(env) {
     if (job.keep && meta.status === 200 && body.length && /^[a-z0-9_.-]{1,60}$/.test(job.keep)) await env.IMPORTS.put("file:" + job.keep, body, { metadata: { type: meta.type, size: body.length, url: job.url, at: meta.at } });
     await env.IMPORTS.put("res:" + id, body, { metadata: meta, expirationTtl: 3 * 86400 }); await env.IMPORTS.delete(k.name);
   }
+  return list.keys.length === 5;
 }
 
 export default {
@@ -420,7 +428,7 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runImports(env)); if (event.cron === "* * * * *") return;
+    if (event.cron === "* * * * *") { ctx.waitUntil(runImports(env, event.scheduledTime)); return; }
     const room = env.ROOM.get(env.ROOM.idFromName("world"));
     ctx.waitUntil((async () => { if (new Date().getUTCHours() === 11) { try { await runBackup(env, room, false); } catch (e) { console.error('backup', e); } } const ev = await (await env.ASSETS.fetch(new Request("https://assets.local/events.json"))).json(); await room.alerts(ev); await room.followAlerts(); })());
   },
