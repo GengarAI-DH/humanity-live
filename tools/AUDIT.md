@@ -1,5 +1,12 @@
 # Realism audit log (newest first)
 
+## 2026-11-28 (third run)
+Audited: Miocene South America / Patagonia (16 Ma; species table); Mesopotamia / Uruk and Babylon (3000 BCE; language and site tables); the whole species table for date and region errors. Also tried 260 Ma Permian South Africa, which is outside the world's span (starts 71.25 Ma), so the table has nothing there. Screenshots were not used this run; checks were against the data tables.
+Checked fine: Phorusrhacos 17-12 Ma, Thylacosmilus 9-3 Ma, Megatherium, Glyptodon, Macrauchenia, Toxodon; Late Cretaceous dinosaur ranges (Carnotaurus, Alamosaurus, Majungasaurus, Rajasaurus, Tarbosaurus); Mesopotamia languages (Sumerian and Akkadian, Aramaic, Arabic); founding years of about 40 major cities.
+Fixed:
+- Rhinoceros was listed in North America until today (end 0 Ma), so rhinos showed in Pliocene and Ice Age North America. The last North American rhinos (Teleoceras) died out about 4.5 Ma (Wikipedia "Teleoceras", citing Prothero, Rhinoceroses of North America; Paleobiology Database). The generic Rhinoceros now covers Africa, Europe and India; a new "American rhinoceros" entry covers North America 30-4.5 Ma.
+Not changed: the Uruk label (4000-1894 BCE) sits at Babylon's coordinates; real Uruk is about 190 km south-east (31.3 N, 45.6 E). Needs its own site. Early camel ends 1 Ma but North American camels (Camelops) lived to about 13,000 years ago. Entelodont ends 16 Ma; the last (Daeodon) may be nearer 19 Ma, not confirmed. Plateosaurus is listed in Africa and North America but is a European genus; Triassic-Jurassic rows are outside the world's span.
+
 ## 2026-11-28 (second run)
 Audited: Eocene Egypt / Fayum and Wadi al-Hitan (40 Ma; species list); Kilwa, Tanzania (1331 CE; ground, region and continent views); Bangladesh delta (2100 CE; views). Screenshots were mostly night or covered by the intro card, so this run relied on the data tables.
 Checked fine: Dorudon 41-34 Ma, Gigantophis 41-37 Ma, Anthropornis, Hesperocyon, Sarkastodon ranges; 2100 header (sea +0.55 m, +2.7 C) is in the projected range; Sundarbans label present.
