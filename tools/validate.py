@@ -45,6 +45,7 @@ SCHEMA = {
     'wrecks.json': [('w', 0, 1, 2, 3, None, None)],
     'hurricanes.json': [('h', 2, 0, None, None, None, None)],
     'skyline.json': [('tb', 0, 1, 2, 3, 'land', None)],
+    'lighthouses.json': [('lh', 0, 1, 2, 3, None, None)],
     'wonders.json': [('won', 1, 0, 6, 7, 'land', None)],
     'inventions.json': [('inv', 0, 1, 2, 3, None, None)],
     'cities.json': [(None, None, 0, 1, 2, 'land', None)],

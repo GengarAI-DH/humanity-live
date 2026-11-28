@@ -1,8 +1,8 @@
 // ================== collectible cards: earned while each era plays, gone when its season ends, tradeable once signed in ==================
 let CARDS=null,CME=null,CINFO=null,cTab='album',cOpen={},GSI=false;
 const C_RC=['','#a3a3a3','#4caf50','#3b82f6','#a855f7','#f59e0b'],C_RN=['','Common','Uncommon','Rare','Epic','Legendary'];
-const C_E={an:m=>({thero:'🦖',sauro:'🦕',cera:'🦕',stego:'🦕',ankylo:'🦕',spino:'🦖',ptero:'🪽',plesio:'🐉',fish:'🐟',whale:'🐋',swarm:'🐜',quad:'🦣',hum:'🧍'}[m]||'🐾'),pl:()=>'🌿',ev:()=>'💥',ms:()=>'📜',wo:()=>'🏛️',jr:()=>'🧭',ex:()=>'🪦',st:()=>'🌪️',lf:()=>'⛰️',iv:()=>'💡',wr:()=>'⚓'};
-const C_K={an:'Animal',pl:'Plant',ev:'Live event',ms:'Milestone',wo:'Wonder',jr:'Journey',ex:'Extinction',st:'Disaster',lf:'Landform',iv:'Invention',wr:'Shipwreck'};
+const C_E={an:m=>({thero:'🦖',sauro:'🦕',cera:'🦕',stego:'🦕',ankylo:'🦕',spino:'🦖',ptero:'🪽',plesio:'🐉',fish:'🐟',whale:'🐋',swarm:'🐜',quad:'🦣',hum:'🧍'}[m]||'🐾'),pl:()=>'🌿',ev:()=>'💥',ms:()=>'📜',wo:()=>'🏛️',jr:()=>'🧭',ex:()=>'🪦',st:()=>'🌪️',lf:()=>'⛰️',iv:()=>'💡',wr:()=>'⚓',tb:()=>'🏙️',lh:()=>'🗼'};
+const C_K={an:'Animal',pl:'Plant',ev:'Live event',ms:'Milestone',wo:'Wonder',jr:'Journey',ex:'Extinction',st:'Disaster',lf:'Landform',iv:'Invention',wr:'Shipwreck',tb:'Record tower',lh:'Lighthouse'};
 const cslug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
 function cKey(){let k=LS.get('hl_ck');if(!k||!/^[a-f0-9]{32}$/.test(k)){k=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');LS.set('hl_ck',k)}return k}
 async function cApi(op,body){const r=await fetch('/api/cards/'+op,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:cKey(),...body})}:{cache:'no-store'});return r.json()}

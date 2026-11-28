@@ -79,6 +79,35 @@ function wreckScene(U,e,title){specInit();const T=tanOf(U),found=title===e[14],s
   g.position.copy(at(U,T,0,0,0));g.lookAt(0,0,0);g.rotateX(-Math.PI/2);g.rotateY(rnd()*6.28);scene.add(g);sc.g=g;sc.p0=g.position.clone()}
  SCN.list.push(sc);slabel(U,(found?'🔎 ':'')+title,sc.dur);return sc}
 function updWreck(sc,dt){const g=sc.g;if(!g)return;const t=sc.t,{U,T}=sc,s=t<8?0:Math.min(1,(t-8)/30);g.position.copy(sc.p0).addScaledVector(U,-s*.03);g.visible=s<.97;if(t>8&&s<.97){g.rotateZ(dt*.006);if(rnd()<dt*6)dustAt(at(U,T,(rnd()-.5)*.02,(rnd()-.5)*.02,.001),U,.003,2,[.95,.97,1,.7])}}
+// ---- lighthouses: 5,370 lighthouses from Wikidata at their real sites, lit at night from the year they date from until they closed, each flashing its own recorded light characteristic (lighthouses.json) ----
+let LHL=0,LH=[],lhP=null;const LHK=['Fixed','Flashing','Long-flashing','Occulting','Isophase','Quick','Very quick'],LHC={W:'white',R:'red',G:'green',Y:'yellow'};
+// light characteristic (e.g. "Fl(2) W 10s") -> [type, flashes per group, period in s, colour letter]; type -1 = extinguished, null = not recorded
+function lhChar(s){s=String(s||'').trim();if(!s)return null;if(/^Exting/i.test(s))return [-1,0,0,''];const m=s.match(/^(?:Al\.?\s*)?(VQ|Q|LFl|Fl|Oc|Iso|F)\b(?:\((\d+)(?:\+(\d+))?\))?/);if(!m)return null;
+ const k={F:0,Fl:1,LFl:2,Oc:3,Iso:4,Q:5,VQ:6}[m[1]],n=(+m[2]||1)+(+m[3]||0),p=s.match(/(\d+(?:\.\d+)?)\s*s\b/),c=(s.slice(m[0].length).match(/\b(W|R|G|Y)[WRGY]*\b/)||[])[1]||'W';return [k,n,p?+p[1]:(k===5?1:k===6?.5:0),c]}
+function lhSay(e){const c=lhChar(e[7]);if(!c)return null;if(c[0]<0)return 'Extinguished';const col=LHC[c[3]]||'white';
+ if(c[0]===0)return 'A steady '+col+' light';if(c[0]===5)return 'Quick '+col+' flashes, 60 a minute';if(c[0]===6)return 'Very quick '+col+' flashes, 120 a minute';
+ const per=c[2]?' every '+c[2]+' seconds':'';if(c[0]===4)return 'A '+col+' light, equally on and off'+per;if(c[0]===3)return 'A '+col+' light that goes dark '+(c[1]>1?c[1]+' times':'once')+per;
+ return (c[1]>1?c[1]+' '+(c[0]===2?'long ':'')+col+' flashes':'One '+(c[0]===2?'long ':'')+col+' flash')+per}
+function lhRows(e){const L=[['Dates from',fmtY(e[0],1)]];if(e[4])L.push(['Closed',fmtY(e[4],1)]);const say=lhSay(e);if(e[7])L.push(['Light',e[7]+(say?' · '+say:'')]);
+ if(e[6])L.push(['Light height','about '+Math.round(e[6])+' m above the sea']);if(e[5])L.push(['Tower height','about '+Math.round(e[5])+' m']);if(e[9])L.push(['Country today',e[9]]);
+ L.push(['Drawn',say==='Extinguished'?'Not drawn: the light is out':say?'At night, from 1800 on, the light flashes its recorded pattern at the real speed (before about 1800 lights were fires or lamps that did not flash, so it is drawn as a steady flame); it is drawn far bigger and brighter than it would look from the sky. Years it stood dark are not recorded':'Not drawn: its light is not recorded']);
+ L.push(['Source','Wikidata (lighthouse items: date, position, heights, light characteristic)']);return L}
+async function loadLighthouses(){if(LHL)return;LHL=1;try{const r=await fetch('lighthouses.json');if(!r.ok)return;const j=await r.json();const won=new Set((typeof WONDERS!=='undefined'?WONDERS:[]).map(w=>w.n));
+ for(const e of j.lh||[]){if(!e||typeof e[0]!=='number'||typeof e[2]!=='number'||typeof e[3]!=='number'||!e[1]||won.has(e[1]))continue;e.U=v3(e[2],e[3],1);LH.push(e)}
+ const n=LH.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),yr=new Float32Array(n*2),ch=new Float32Array(n*4);
+ LH.forEach((e,i)=>{const r=R+Math.max(0,hAt(e[2],e[3]))+.004;pos.set([e.U.x*r,e.U.y*r,e.U.z*r],i*3);let c=lhChar(e[7]);const dark=!c||c[0]<0;if(dark)c=[0,1,1,'W'];
+  col.set({W:[1,.95,.8],R:[1,.3,.25],G:[.35,1,.45],Y:[1,.85,.3]}[c[3]]||[1,.95,.8],i*3);yr[i*2]=e[0];yr[i*2+1]=dark?e[0]:(e[4]||1e9);
+  let per=c[2]||(c[0]===1||c[0]===2?(c[1]*2+3):c[0]===3||c[0]===4?6:1),fl=Math.min(c[0]===2?4:2,per/(c[1]+.5));ch.set([c[0],c[1],per,fl],i*4)});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('yr',new THREE.BufferAttribute(yr,2));g.setAttribute('ch',new THREE.BufferAttribute(ch,4));
+ lhP=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{map:{value:DOTT()},Yn:{value:simY},pr:{value:1},al:{value:1},T:{value:0},S:{value:new THREE.Vector3(1,0,0)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'attribute vec3 color;attribute vec2 yr;attribute vec4 ch;uniform float Yn,pr,al,T;uniform vec3 S;varying vec4 vC;void main(){float nt=smoothstep(.06,-.1,dot(normalize(position),S));'+
+  'if(Yn<yr.x||Yn>=yr.y||al*nt<.01){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}float ph=fract(sin(dot(position.xy,vec2(12.9898,78.233)))*43758.5453),p=max(ch.z,.2),t=mod(T+ph*p,p),f=ch.w,on=1.;'+
+  'if(ch.x>.5&&ch.x<1.5)on=(t<ch.y*f&&mod(t,f)<.45)?1.:0.;else if(ch.x<2.5&&ch.x>1.5)on=(t<ch.y*f&&mod(t,f)<f*.55)?1.:0.;else if(ch.x<3.5&&ch.x>2.5)on=(t<ch.y*f&&mod(t,f)<.6)?0.:1.;else if(ch.x<4.5&&ch.x>3.5)on=t<p*.5?1.:0.;else if(ch.x>4.5)on=fract(T/p+ph)<.35?1.:0.;'+
+  'vec3 cl=color;if(Yn<1800.){on=1.;cl=vec3(1.,.62,.25);}vC=vec4(cl,al*nt*(.15+.85*on));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=(2.5+3.5*on)*pr;}',
+  fragmentShader:'uniform sampler2D map;varying vec4 vC;void main(){float a=texture2D(map,gl_PointCoord).a;if(a<.05)discard;gl_FragColor=vec4(vC.rgb,a*vC.a);}'}));
+ lhP.frustumCulled=false;lhP.onBeforeRender=rr=>{const u=lhP.material.uniforms;u.Yn.value=simY;u.pr.value=rr.getPixelRatio();u.al.value=clamp((30-cam.alt)/18,0,1);u.T.value=performance.now()/1000;u.S.value.copy(sunDir)};scene.add(lhP)}catch(e){console.warn('lighthouses',e)}}
+function lhTap(x,y){if(!lhP||!LH.length||cam.alt>=25)return false;const cp=camera.position.clone().normalize();let b=null,bd=18*18;for(const e of LH){if(simY<e[0]||e.U.dot(cp)<.1)continue;_v.copy(e.U).multiplyScalar(R+Math.max(0,hAt(e[2],e[3]))+.004).project(camera);if(_v.z>1)continue;const sx=(_v.x+1)/2*innerWidth,sy=(1-_v.y)/2*innerHeight,dd=(sx-x)**2+(sy-y)**2;if(dd<bd){bd=dd;b=e}}
+ if(!b)return false;const L=lhRows(b);if(b[4]&&simY>=b[4])L.unshift(['Now','No longer in use']);showWikiThing(b[1],L,b[8]===1?b[1]:(b[8]||b[1]));return true}
 function fireQuake(q){const M=q[4],U=v3(q[2],q[3],1),t=`The ${q[1]} (M${M.toFixed(1)})${q[5]?', '+q[5]+' killed':''}`;EVLOC[t]=[q[2],q[3]];addEv(Math.floor(q[0]),t,null,false);
  toast(`<b>Earthquake: ${esc(q[1])}</b> · magnitude ${M.toFixed(1)}${q[5]?' · '+esc(q[5])+' killed':''}${q[6]?'<br>'+esc(q[6]):''}`,7000);if(U.angleTo(cam.t)<.5||cam.alt>30)quakeScene(U,{M,label:`${q[1]} · magnitude ${M.toFixed(1)}`,dur:50})}
 function startPlume(v){boom(.25);try{if(v.U||v.lat!==undefined){const U=v.U||v3(v.lat,v.lon,1);if(U.angleTo(cam.t)<.5||cam.alt>30)eruptScene(U,{vei:VEI[v.n]||5,dur:50,name:v.n})}}catch(e){}const g=new THREE.BufferGeometry(),n=60+((VEI[v.n]||5)*15),pos=new Float32Array(n*3);g.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.Points(g,new THREE.PointsMaterial({map:DOTT(),alphaTest:.02,color:0x8a8078,size:.35,transparent:true,opacity:.8,depthWrite:false}));m.frustumCulled=false;scene.add(m);
@@ -87,7 +116,7 @@ function updPlumes(dt){for(const v of VOLC){if(!v.done&&simY>=v.y){v.done=true;i
  while(qkI<QK.length&&simY>=QK[qkI][0]){const q=QK[qkI++];if(simY-q[0]<1&&!catching)try{if(q.nc)fireNCEI(q);else fireQuake(q)}catch(e){}}
  while(hzI<HZ.length&&simY>=HZ[hzI].y){const h=HZ[hzI++];if(simY-h.y<1&&!catching)try{fireHazard(h)}catch(e){}}
  if(!WHL&&simY>-12000)loadHeritage();
- if(!TBL&&simY>1850)loadTall();if(tbM)tbM.visible=simY>=1880&&cam.alt<40;
+ if(!TBL&&simY>1850)loadTall();if(!LHL&&simY>-300)loadLighthouses();if(tbM)tbM.visible=simY>=1880&&cam.alt<40;
  while(tbI<TBE.length&&simY>=TBE[tbI][0]){const e=TBE[tbI++];if(simY-e[0]<1&&!catching)try{fireTall(e)}catch(x){}}
  while(whI<WHE.length&&simY>=WHE[whI][0]){const e=WHE[whI++];if(simY-e[0]<1&&!catching)try{fireHeritage(e)}catch(x){}}
  while(btI<BT.length&&simY>=BT[btI][0]){const e=BT[btI++];if(simY-e[0]<1&&!catching)try{fireBattle(e)}catch(x){}}

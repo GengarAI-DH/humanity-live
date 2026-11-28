@@ -2,6 +2,17 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-28 · Run A (dataset import: Wikidata lighthouses)
+- Imported public/lighthouses.json: 5,370 lighthouses (every Wikidata item that is an instance of lighthouse, Q39715, with coordinates and an inception date; 1,921 with an English Wikipedia article, 4,640 with a recorded light characteristic, 130 with a closing date). Fields: year, name, position, closing year, tower height and focal height (normalised to metres), light characteristic, Wikipedia title, country. Loaded lazily once the world passes 300 BC. The Lighthouse of Alexandria is left out (already a wonder).
+  - Each lighthouse is one GPU point on the night side, lit from its year until it closed, flashing its own characteristic at real speed (Fl, LFl, Oc, Iso, Q, VQ, F; flash groups and period parsed from strings like "Fl(2) W 10s"; colour W/R/G/Y). Before 1800 all lights are drawn as steady flames (no flashing optics yet). Lights with no recorded characteristic or "Exting" are not drawn. Tap: dates, light in plain words, heights, country, how it is drawn, source.
+  - Cards: 28 lighthouses from before 1700 with a Wikipedia article become Lighthouse cards (🗼), facts built from the data.
+- Handoff (cards): public/skyline.json now gives 16 Record tower cards (🏙️): the buildings and structures that held the world height record (Park Row to Burj Khalifa; Eiffel, Ostankino, CN Tower, Warsaw radio mast), height and city from the data. showWikiThing now marks a card found when its info card opens (towers, lighthouses).
+- Import queue: the worker's every-minute KV list hit the Cloudflare free daily list limit today, so no jobs ran; this import went through Cloudflare Browser Rendering on the same account fetching query.wikidata.org (an approved host). Noted in HANDOFF.
+- Smoke: new 1850 case checks the load, the light-pattern parser, plain-words text, the Pharos de-dupe and the new card kinds.
+- Fixed the two smoke cases that failed on main: the local test server had no quiz/ folder (build.py now copies public/quiz into tools/, git-ignored), and the -600 eclipse search case needs /a/se_old.json from the live server, so its search check now only runs when that list loaded. Full smoke: 71 PASS, exit 0.
+- Viewer ideas: /api/ideas returned an empty list.
+- Next run: B (species).
+
 ## 2026-11-28 · Run C (inventions and things people made, fourth batch)
 - Added 96 entries to public/inventions.json (now 447): 91 new events/cards and 5 linked to milestones already in the timeline (bow and arrow at Sibudu, maize in the Balsas valley, Caucasus wine at Gadachrili Gora, Code of Hammurabi, Euclid's Elements), which now get place, fact and source.
   - Deep time and ancient: Ounjougou pottery (oldest in Africa), Dufuna canoe, Kuyavia cheese sieves, Santa Ana-La Florida cacao, Standard and Lyres of Ur, Ishtar Gate, Chankillo, Rosetta Stone, Mawangdui maps, Barbegal mills, Leshan Buddha, Igbo-Ukwu bronzes.

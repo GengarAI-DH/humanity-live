@@ -38,10 +38,11 @@ const SEASONS = [
 ];
 const seasonOf = y => { for (const s of SEASONS) if (y >= s[2] && y < s[3]) return s[0]; return null };
 const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const fmtY0 = y => y < 0 ? Math.round(-y) + ' BC' : 'AD ' + Math.round(y);
 const clean = n => String(n).replace(/\s*\(.*?\)\s*/g, ' ').trim();
 
 const cards = [], seen = new Set();
-// kind: an=animal pl=plant ev=event ms=milestone wo=wonder jr=journey ex=extinction st=storm lf=landform iv=invention wr=shipwreck
+// kind: an=animal pl=plant ev=event ms=milestone wo=wonder jr=journey ex=extinction st=storm lf=landform iv=invention wr=shipwreck tb=record tower lh=lighthouse
 function add(kind, key, name, year, rar, fact, wiki, extra) {
   const se = seasonOf(year);
   if (!se) return;
@@ -103,6 +104,26 @@ for (const w of (J('wrecks.json') || {}).w || []) {
   if (!w || w.length < 12) continue;
   if (w[5] == null || w[5] < 500) add('wr', w[1], w[1], w[0], w[8] ? 3 : 2, w[10], w[11], 0);
   else if (w[8]) add('wr', w[1], 'Wreck of ' + w[1], w[8], 3, w[10], w[11], 0);
+}
+// tall buildings and towers (skyline.json, Wikidata): only the ones that held a world height record, height and city from the data
+{
+  const REC = [['Park Row Building', 'the tallest office building in the world'], ['Philadelphia City Hall', 'the tallest habitable building in the world'], ['Singer Building', 'the tallest building in the world'],
+    ['Metropolitan Life Insurance Company Tower', 'the tallest building in the world'], ['Woolworth Building', 'the tallest building in the world'], ['40 Wall Street', 'briefly the tallest building in the world'],
+    ['Chrysler Building', 'the tallest building in the world'], ['Empire State Building', 'the tallest building in the world'], ['Willis Tower', 'the tallest building in the world'],
+    ['Petronas Towers', 'the tallest building in the world'], ['Taipei 101', 'the tallest building in the world'], ['Burj Khalifa', 'the tallest building in the world'],
+    ['Eiffel Tower', 'the tallest structure in the world'], ['Ostankino Tower', 'the tallest free-standing structure in the world'], ['CN Tower', 'the tallest free-standing structure in the world'],
+    ['Warsaw radio mast', 'the tallest structure in the world, until it fell in 1991']];
+  const tb = (J('skyline.json') || {}).tb || [];
+  for (const [n, what] of REC) {
+    const e = tb.filter(e => e && e[1] === n).sort((a, b) => b[4] - a[4])[0];
+    if (!e) continue;
+    add('tb', n, n, e[0], e[4] >= 500 ? 4 : 3, `${Math.round(e[4])} m tall${e[7] ? ' in ' + e[7] : ''}; once ${what}`, e[11] || n, 0);
+  }
+}
+// lighthouses (lighthouses.json, Wikidata): the oldest ones with a Wikipedia article (before 1700) become cards; the fact is built from the data
+for (const e of (J('lighthouses.json') || {}).lh || []) {
+  if (!e || !(e[0] < 1700) || !e[8]) continue;
+  add('lh', e[1], e[1], e[0], e[0] < 1400 ? 4 : 3, `A lighthouse dating from ${fmtY0(e[0])}${e[4] ? ', closed in ' + fmtY0(e[4]) : ''}${e[7] && !/^Exting/.test(e[7]) ? '; its light: ' + e[7] : ''}${e[6] ? ', ' + Math.round(e[6]) + ' m above the sea' : ''}`, e[8] === 1 ? e[1] : e[8], 0);
 }
 // landforms
 for (const l of (J('landforms.json') || {}).lf || []) add('lf', l[2], l[9] || l[2], l[0], 2, l[7], l[8], 0);
