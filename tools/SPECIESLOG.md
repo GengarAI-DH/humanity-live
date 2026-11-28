@@ -2,6 +2,22 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-28 · Run B (species: Neogene and Ice Age Asia, Africa, islands and seas)
+- Added 64 extinct animals (species.json now 1,201 in "sp", 936 with dated sites in "fix"), each placed at its Paleobiology Database occurrences (up to 40 half-degree sites with their own age ranges, labelled by formation and country).
+  - Asia and the Siwaliks: Bramatherium, Hexaprotodon, Merycopotamus, Rhamphosuchus, Tetraconodon, Giraffokeryx, Dinocrocuta, Lufengpithecus, Honanotherium, Sinomastodon, Spirocerus, Sinotherium, Acerorhinus, Paracamelus.
+  - Eurasia and North Africa, Miocene: Tetralophodon, Choerolophodon, Indarctos, Amphimachairodus, Microstonyx, Hyaenictitherium, Adcrocuta, Percrocuta, Metailurus, Kubanochoerus, Mesopithecus, Aceratherium, Brachypotherium, Helladotherium, Bohlinia, Pliopithecus, Oreopithecus.
+  - Africa: Simatherium, Parmularius, Makapania, Afropithecus, Kenyapithecus, Prolibytherium, Climacoceras, Hyainailouros, Libypithecus.
+  - Islands: Myotragus (Majorca/Minorca, to about 2700 BC, Bover et al. 2016), Candiacervus (Crete).
+  - Plio-Pleistocene Eurasia and Beringia: Leptobos, Eucladoceros, Gazellospira, Xenocyon, Paradolichopithecus, Megalovis, Soergelia, Praeovibos.
+  - Seas (plates 'all', habitat 's'): Parotodus, Cosmopolitodus hastalis, Zygophyseter, Acrophyseter, Herpetocetus, Cetotherium, Piscobalaena, Acrophoca, Imagotaria, Thalassoleon, Valenictus, Dusisiren, Eurhinodelphis; seabird Osteodontornis.
+- Ranges from PBDB: oldest = second-oldest bound among records spanning 8 Myr or less; youngest = second-youngest bound, preferring records spanning 1.5 or 3 Myr when there are 3+. Set by hand from the literature: Myotragus 5.333-0.0047, Candiacervus 0.774-0.0117, Parotodus 33.9-1.8 (Eocene records left out), Osteodontornis 20.45-5.333 (Paleocene UK record left out), Kenyapithecus 15.98-13.82, Prolibytherium 20.45-15.98, Percrocuta 15.98-5.333 (Pliocene Hadar/Varswater records left out), Hexaprotodon 8.725-0.0117. No lengths given (the scale only sizes the mesh); Rhamphosuchus's fact quotes Head 2001 (about 8-11 m).
+- Skipped: Proboscidipparion, Paramachairodus, Shansitherium, Rusingoryx, Nacholapithecus, Hoplitomeryx, Ouranopithecus (no PBDB occurrences under those names), Paraceratherium (already the built-in indrico), Steller's sea cow (already a wild type).
+- Handoff: species loader now ignores a non-number at index 14 (some rows have a source string there, which became the mesh scale); validate.py no longer warns about the worldwide insect swarms having no fossil sites (handoff item closed).
+- Data access: the import queue was stopped by the KV daily list limit again; PBDB and /api/ideas were fetched through Cloudflare Browser Rendering (approved hosts only).
+- Viewer ideas: /api/ideas returned an empty list.
+- Smoke: new 9 Ma case checks the load, ranges (Dinocrocuta and Adcrocuta alive, Myotragus, Xenocyon and Afropithecus not), the scale fix and a sea species.
+- Next run: C (history and inventions).
+
 ## 2026-11-28 · Run A (dataset import: Wikidata lighthouses)
 - Imported public/lighthouses.json: 5,370 lighthouses (every Wikidata item that is an instance of lighthouse, Q39715, with coordinates and an inception date; 1,921 with an English Wikipedia article, 4,640 with a recorded light characteristic, 130 with a closing date). Fields: year, name, position, closing year, tower height and focal height (normalised to metres), light characteristic, Wikipedia title, country. Loaded lazily once the world passes 300 BC. The Lighthouse of Alexandria is left out (already a wonder).
   - Each lighthouse is one GPU point on the night side, lit from its year until it closed, flashing its own characteristic at real speed (Fl, LFl, Oc, Iso, Q, VQ, F; flash groups and period parsed from strings like "Fl(2) W 10s"; colour W/R/G/Y). Before 1800 all lights are drawn as steady flames (no flashing optics yet). Lights with no recorded characteristic or "Exting" are not drawn. Tap: dates, light in plain words, heights, country, how it is drawn, source.

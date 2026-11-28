@@ -102,7 +102,8 @@ def check_file(fn):
                 if not isinstance(pts, list):
                     err[where].append(f'place list missing: {t}')
                 elif not pts:
-                    warn[where].append(f'no fossil sites listed: {t}')
+                    if not (key == 'sp' and len(r) > 6 and r[6] == 'all' and r[2] == 'swarm'):  # worldwide insect swarms need no sites
+                        warn[where].append(f'no fossil sites listed: {t}')
                 else:
                     for q in pts:
                         coord(where, q[0], q[1], rule, f'{t} @ {q[2] if len(q) > 2 and isinstance(q[2], str) else q[:2]}')
