@@ -1,5 +1,12 @@
 // ---- planes & ships ----
 let PLANES=[],SHIPS=[],LBOATS=[],TRAINS=[],RAILP=[];
+// small fishing boats keep a set-net fisher's day on local solar time: out in the dark to haul the nets set the afternoon before,
+// back after dawn to land the catch, out again mid-afternoon to set nets to soak overnight (GPS-tracked set-net boat, Ancona:
+// Tassetti et al. 2022, Sensors 22:839: two trips a day, nets hauled mostly 01:00-06:00, trips of a few hours, under 2 km/h while hauling)
+function fishDay(h){if(h<1)return[0,0,'moored for the night while the nets set yesterday afternoon soak'];if(h<1.5)return[(h-1)/.5,1,'heading out in the dark to haul the nets set yesterday'];
+ if(h<5.5)return[1,2,'hauling the nets, barely moving (under 2 km/h)'];if(h<6)return[1-(h-5.5)/.5,3,'heading back to harbour with the catch at first light'];
+ if(h<15)return[0,4,'back in harbour: landing the catch, then cleaning and mending the nets'];if(h<15.5)return[(h-15)/.5,5,'heading out to set the nets'];
+ if(h<16.5)return[1,6,'setting the nets to soak overnight'];if(h<17)return[1-(h-16.5)/.5,7,'heading back to harbour after setting the nets'];return[0,0,'moored for the night while the nets soak']}
 function boatName(s,t,Y){const c=s.c;if(t<=1)return c==='pol'?'Outrigger canoe':c==='arc'?'Kayak':c==='aus'?'Bark canoe':['and','amz'].includes(c)?'Reed boat':'Dugout canoe';
  if(t<=3)return c==='eg'?'Papyrus reed boat':c==='me'?'Reed boat':['cn','jp'].includes(c)?'Sampan':c==='pol'?'Voyaging canoe':c==='eun'&&Y>700?'Longship':c==='nae'?'Birchbark canoe':'Plank boat';
  if(t===4)return ['athens','rome','istanbul'].includes(s.k)&&Y<500?'Trireme':c==='eun'&&Y<1100?'Longship':['cn','jp','sea'].includes(c)?'Junk':['me','af','in','eg'].includes(c)?'Dhow':c==='and'?'Balsa raft':c==='mes'?'Dugout canoe':'Cog';
@@ -61,11 +68,17 @@ function updTransport(dt){
   s.wx=u.x*r_;s.wy=u.y*r_;s.wz=u.z*r_;setInst(sa,n*16,u.x*r_,u.y*r_,u.z*r_,u.x,u.y,u.z,f.x,f.y,f.z,1.4);_c.setHex(s.sail?0x6b4a2e:0x3a3f48);shipM.instanceColor.setXYZ(n,_c.r,_c.g,_c.b);n++}
  LBOATS=[];const T=performance.now()/1000;
  for(const s of S){if(!s.built||s.cd===null||s.tier<0||!s.U||s.U.angleTo(cam.t)>.08)continue;const t=s.tier;
-  for(let i=0;i<2;i++){const a=s.cd+Math.sin(T*.03+i*2+s.i)*.5,r=s.rad*1.65+.08+i*.06,x=Math.cos(a)*r,z=Math.sin(a)*r;if(gH(s,x,z)>=0)continue;
-   const w=locW(s,x,-.03,z),hd=a+1.57*(Math.cos(T*.03+i*2+s.i)>0?1:-1),f=[s.e[0]*Math.cos(hd)+s.so[0]*Math.sin(hd),s.e[1]*Math.cos(hd)+s.so[1]*Math.sin(hd),s.e[2]*Math.cos(hd)+s.so[2]*Math.sin(hd)];
+  const fh=t<=3?locHr(s):0;
+  for(let i=0;i<2;i++){let a,x,z,hd,act='working along the coast';if(t<=3){const Rd=s.rad,ah=s.cd+(i-.5)*.12,hx=Math.cos(ah)*Rd*1.7,hz=Math.sin(ah)*Rd*1.7,D=fishDay(fh),ph=D[1];act=D[2];
+    let ag=s.cd+(i?.35:-.35)+((s.i*7)%5-2)*.04,rg=Rd*1.65+.08+i*.06;if(gH(s,Math.cos(ag)*rg,Math.sin(ag)*rg)>=0)ag=s.cd;
+    const pr=ph===2?(fh-1.5)/4:ph===6?fh-15.5:ph<2||ph===4?0:1;ag+=(pr-.5)*.2*(i?1:-1);const gx=Math.cos(ag)*rg,gz=Math.sin(ag)*rg;if(gH(s,gx,gz)>=0)continue;
+    x=hx+(gx-hx)*D[0];z=hz+(gz-hz)*D[0];hd=ph===1||ph===5?Math.atan2(gz-hz,gx-hx):ph===3||ph===7?Math.atan2(hz-gz,hx-gx):ph===2||ph===6?ag+1.57*(i?1:-1):ah;
+    if(D[0]===0&&gH(s,x,z)>=0){x=hx+(gx-hx)*.1;z=hz+(gz-hz)*.1}}
+   else{a=s.cd+Math.sin(T*.03+i*2+s.i)*.5;const r=s.rad*1.65+.08+i*.06;x=Math.cos(a)*r;z=Math.sin(a)*r;if(gH(s,x,z)>=0)continue;hd=a+1.57*(Math.cos(T*.03+i*2+s.i)>0?1:-1)}
+   const w=locW(s,x,-.03,z),f=[s.e[0]*Math.cos(hd)+s.so[0]*Math.sin(hd),s.e[1]*Math.cos(hd)+s.so[1]*Math.sin(hd),s.e[2]*Math.cos(hd)+s.so[2]*Math.sin(hd)];
    if(t<=3){if(boatN<boatM.instanceMatrix.count){setInst(boatM.instanceMatrix.array,boatN*16,w[0],w[1],w[2],s.u[0],s.u[1],s.u[2],f[0],f[1],f[2],1.2);boatM.instanceColor.setXYZ(boatN,.45,.32,.2);boatN++}}
    else if(n<shipM.instanceMatrix.count){setInst(sa,n*16,w[0],w[1],w[2],s.u[0],s.u[1],s.u[2],f[0],f[1],f[2],t>=6?.9:.6);_c.setHex(t>=6?0x3a4f6a:0x6b4a2e);shipM.instanceColor.setXYZ(n,_c.r,_c.g,_c.b);n++}
-   LBOATS.push([w[0],w[1],w[2],boatName(s,t,simY)])}}
+   LBOATS.push([w[0],w[1],w[2],boatName(s,t,simY),act,t<=3])}}
  boatM.count=boatN;boatM.instanceMatrix.needsUpdate=boatM.instanceColor.needsUpdate=true;
  shipM.count=n;shipM.instanceMatrix.needsUpdate=true;shipM.instanceColor.needsUpdate=true;
  // trains

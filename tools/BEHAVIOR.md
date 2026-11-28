@@ -2,6 +2,17 @@
 
 Systems upgraded so far, so the next run picks something different. Already done before this log started: grazing and browsing, herds, predator territories, sleeping animals, predators eating catches, sea predators hunting, herbivores standing their ground, rival predators fighting, species interaction rules.
 
+## Nov 28 2026 (BEHAVIOR run): fishing boats keep a set-net fisher's day
+- Run type: behavior. Handoff check: the migration popup throttle line was still on the board though it shipped earlier (mgTT, one migration toast per 90 s); removed. Home ranges and tar pits are done; play-as swimmers/fliers is left for its own run.
+- What changed (fishDay and the local-boat loop in 34-transport.js; tap card in 46-camera.js): the two small boats beside each coastal village (tiers 0-3: canoes, reed boats, plank boats, sampans, longships...) no longer circle all day. On the village's local solar time: 01:00-01:30 heading out in the dark, 01:30-05:30 hauling the nets on the fishing ground and drifting slowly along the net line, 05:30-06:00 back to harbour with the catch, 06:00-15:00 moored ("landing the catch, then cleaning and mending the nets"), 15:00-15:30 out again, 15:30-16:30 setting nets to soak overnight, 16:30-17:00 back, then moored for the night. Bigger local ships (tier 4+) keep their coastal loop and say "working along the coast". Small boats can now be tapped.
+- Tap card: "Dugout canoe · hauling the nets, barely moving (under 2 km/h)" plus a line explaining the two-trip day.
+- Numbers and sources:
+  - A GPS-tracked 10 m set-net boat (gillnets, trammel nets, traps) from Ancona made two trips a day; gear was "mostly retrieved at night and/or early in the morning (01:00-06:00)", trips lasted a few hours ("a maximum of 4/5 h"; 0.64-6.39 h in November 2021), speed rarely over 2 km/h while hauling, trip averages 3.4-8.5 km/h. Tassetti, Galdelli, Pulcinella, Mancini, Bolognini 2022, "Addressing Gaps in Small-Scale Fisheries: A Low-Cost Tracking System", Sensors 22(3):839, doi 10.3390/s22030839.
+  - Looked at but not used (no lake-shore villages in the sim yet): Lake Victoria dagaa (Rastrineobola argentea) is fished by light on moonless nights (Wandera 1992, FAO CIFA Occasional Paper 19; FAO review of Kenya's Lake Victoria fisheries: kerosene lanterns, "mainly fished during moonless nights"); Lake Tanganyika lamp fishers fish about 20 days per lunar cycle and not at full moon (bioRxiv 10.1101/619007). Good for a future lamp-fishing mode if lake villages are added.
+- Simplifications (placements): the one Ancona schedule is used for small boats in every era and region; the exact half-hour clock times, the 15:00 afternoon trip and the fishing ground distance (the old circle radius) are placements; boats are drawn bigger than life.
+- JS ms per frame: see commit summary.
+- Ideas next: lamp fishing on dark-moon nights (needs lake villages), ferries on timetables, milking times, transhumance, seasonal migration legs for wild herds.
+
 ## Nov 28 2026 (ECOSYSTEM run): 399 new interaction rules and an alarms kind
 - Run type: ecosystem. Details in ECOLOG.md. Handoff: home ranges and tar pits already in main; nothing else open for behavior/ecosystem that fits the slot. Next run: BEHAVIOR.
 
