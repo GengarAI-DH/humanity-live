@@ -41,7 +41,7 @@ const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '
 const clean = n => String(n).replace(/\s*\(.*?\)\s*/g, ' ').trim();
 
 const cards = [], seen = new Set();
-// kind: an=animal pl=plant ev=event ms=milestone wo=wonder jr=journey ex=extinction st=storm lf=landform iv=invention
+// kind: an=animal pl=plant ev=event ms=milestone wo=wonder jr=journey ex=extinction st=storm lf=landform iv=invention wr=shipwreck
 function add(kind, key, name, year, rar, fact, wiki, extra) {
   const se = seasonOf(year);
   if (!se) return;
@@ -97,6 +97,12 @@ for (const e of (J('inventions.json') || {}).inv || []) {
   if (!e || e.length < 10) continue;
   if (e[10]) { const c = cards.find(c => c[0] === 'ms-' + slug(e[1])); if (c && !c[6]) { c[6] = e[5]; c[7] = e[6] } continue }
   add('iv', e[9], e[9], e[0], e[0] < -10000 ? 3 : 2, e[5], e[6], 0);
+}
+// shipwrecks: ships lost at sea; where 500 or more died the card is only for finding the wreck, dated to the find
+for (const w of (J('wrecks.json') || {}).w || []) {
+  if (!w || w.length < 12) continue;
+  if (w[5] == null || w[5] < 500) add('wr', w[1], w[1], w[0], w[8] ? 3 : 2, w[10], w[11], 0);
+  else if (w[8]) add('wr', w[1], 'Wreck of ' + w[1], w[8], 3, w[10], w[11], 0);
 }
 // landforms
 for (const l of (J('landforms.json') || {}).lf || []) add('lf', l[2], l[9] || l[2], l[0], 2, l[7], l[8], 0);
