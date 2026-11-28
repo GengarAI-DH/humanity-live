@@ -2,6 +2,9 @@
 
 Systems upgraded so far, so the next run picks something different. Already done before this log started: grazing and browsing, herds, predator territories, sleeping animals, predators eating catches, sea predators hunting, herbivores standing their ground, rival predators fighting, species interaction rules.
 
+## Nov 28 2026 (ECOSYSTEM run): 399 new interaction rules and an alarms kind
+- Run type: ecosystem. Details in ECOLOG.md. Handoff: home ranges and tar pits already in main; nothing else open for behavior/ecosystem that fits the slot. Next run: BEHAVIOR.
+
 ## Nov 28 2026 (BEHAVIOR run): trains run real timetables by era
 - Run type: behavior. Handoff check: home ranges, tar pits and the migration popup throttle are already in main; play-as swimmers/fliers is a larger job left for its own run.
 - What changed (trainKmh, trainLeg, trainNight in 34-transport.js; RAILP now keeps its two cities; tap card in 46-camera.js): trains no longer shuttle back and forth at one fixed speed. Each trip runs at the era's real average speed on the same clock as ships (SHK seconds per real hour), eases out of and into stations, turns round at the platform, and high-speed trains wait out the night closure (midnight-6 AM local time at the station) before leaving. Trains can now be tapped.
