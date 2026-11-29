@@ -419,7 +419,7 @@ function plateQ(k,Y){const my=-Y/1e6;if(!Q70[k]){const d=Q70D[k];if(!d)return pl
  if(my<=70){const e=PLW[k][1]<70?PLW[k][1]:5;let g=clamp((70-my)/(70-e),0,1);g=g*g*(3-2*g);return Q70[k].clone().slerp(QID,g)}
  return Q70C[k].clone().slerp(QID,clamp((my-70)/40,0,1)).multiply(plateQ0(k,my))}
 // PaleoDEM land and sea (public/paleodem.json, 65/70/75 Ma, int8 = metres/5), loaded lazily in deep time; null until then.
-let PDEM=null,PDEMP=false;async function loadPaleoDEM(){if(PDEM||PDEMP)return;PDEMP=true;try{const r=await fetch('paleodem.json');if(!r.ok)return;const d=await r.json(),m={};for(const a in d.m){const b=atob(d.m[a]),u=new Int8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)<<24>>24;m[a]=u}PDEM={w:d.w,h:d.h,m};if(simY<-5e6){CLIM.sig=null;applyClimate(simY,true)}}catch(e){}}
+let PDEM=null,PDEMP=false;async function loadPaleoDEM(){if(PDEM||PDEMP)return;PDEMP=true;try{const r=await fetch('paleodem.json');if(!r.ok)return;const d=await r.json(),m={};for(const a in d.m){const b=atob(d.m[a]),u=new Int8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)<<24>>24;m[a]=u}PDEM={w:d.w,h:d.h,m};if(simY<-5e6)climRedo()}catch(e){}}
 function pdemAt(la,lo,my){if(!PDEM||my<60||my>80)return null;const a=my<=70?(my<65?[65,65,0]:[65,70,(my-65)/5]):[70,75,Math.min(1,(my-70)/5)],W=PDEM.w;
  const fi=clamp(la+90,0,179.999),fj=clamp(lo+180,0,359.999),i=fi|0,j=fj|0,ti=fi-i,tj=fj-j,f=M=>(M[i*W+j]*(1-ti)*(1-tj)+M[(i+1)*W+j]*ti*(1-tj)+M[i*W+j+1]*(1-ti)*tj+M[(i+1)*W+j+1]*ti*tj)*5;
  const A=PDEM.m[a[0]],B=PDEM.m[a[1]];return a[2]?f(A)*(1-a[2])+f(B)*a[2]:f(A)}
@@ -572,6 +572,9 @@ function lakeIce(c){const p=c[c.length>>1];return iceAt(p[1],p[0])}
 // ---- ice-age and green-Sahara lakes at their dated shorelines: Lake Bonneville and Lake Lahontan (Great Basin, Oviatt 2015;
 // Adams & Rhodes 2019) and Lake Mega-Chad (Armitage et al. 2015; shoreline ~330 m, Schuster et al. 2005), each filled from its basin
 // floor up to the dated lake level over NOAA ETOPO 2022 elevation (public/pluvial.json, lazy, only for 28,000 BC to AD 1000) ----
+// late data files repaint the globe once together: each repaint is a 0.3-1 s freeze (3-4x on phones), and 3-5 used to land one after another in the first seconds
+let CLQ=0,CLP=false,CLRDY=false;function climRedo(){CLP=true;if(!CLQ)climFlush()}function climFlush(){if(!CLP||!CLRDY)return;CLP=false;CLIM.sig=null;applyClimate(simY,true)}
+function climWait(p){CLQ++;return Promise.resolve(p).catch(()=>{}).finally(()=>{if(--CLQ===0)climFlush()})}
 let PLUV=null,plvT=0;
 const PLVL={bonneville:[[-28051,0],[-28050,1300],[-23050,1370],[-16060,1552],[-16050,1445],[-13550,1445],[-10050,1285],[-9650,1295],[-9400,1283],[-9399,0]],
  lahontan:[[-28051,0],[-28050,1230],[-13550,1338],[-12550,1195],[-10050,1230],[-8550,1155],[-8549,0]],
@@ -583,16 +586,16 @@ const PLVL={bonneville:[[-28051,0],[-28050,1300],[-23050,1370],[-16060,1552],[-1
 const HLKL={tulare:[[-28051,0],[-28050,63],[1870,63],[1898,54.5],[1898.01,0]],owens:[[-28051,0],[-28050,1097],[1913.85,1097],[1926,1083.5],[1926.01,0]]};
 let HLK=null,hlkT=0;function hlkLev(k,Y){return Y<-28100||Y>2030?0:pw(HLKL[k],Y)}
 function hlkSig(Y){if(Y<-28100||Y>1930)return 0;let s='';for(const k in HLKL)s+=Math.round(hlkLev(k,Y)/2)+',';return s}
-async function loadHLK(){if(hlkT)return;hlkT=1;try{const r=await fetch('lakes19.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z;g.hk=1}HLK=d;CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
+async function loadHLK(){if(hlkT)return;hlkT=1;try{const r=await fetch('lakes19.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z;g.hk=1}HLK=d;if(simY>=-28100&&simY<=1930)climRedo()}catch(e){}}
 function plvLev(k,Y){return Y<-28100||Y>1000?0:pw(PLVL[k],Y)}
 function plvSig(Y){if(Y<-28100||Y>1000)return 0;let s='';for(const k in PLVL)s+=Math.round(plvLev(k,Y)/4)+',';return s}
-async function loadPluvial(){if(plvT)return;plvT=1;try{const r=await fetch('pluvial.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z}PLUV=d;CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
+async function loadPluvial(){if(plvT)return;plvT=1;try{const r=await fetch('pluvial.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z}PLUV=d;if(simY>=-28100&&simY<=1000)climRedo()}catch(e){}}
 // flood fill from each lake's seed to its level (4-neighbour, inside the grid); returns 1 per filled grid cell
 function plvMask(g,Y){const W=g.w,H=g.h,m=new Uint8Array(W*H);let any=0;for(const sd of g.s){const lev=g.hk?hlkLev(sd[0],Y):plvLev(sd[0],Y);if(!(lev>0))continue;const q=(lev-g.z0)/g.dz;
   const i0=Math.round((sd[2]-g.b[2])/(g.b[3]-g.b[2])*(W-1)),j0=Math.round((g.b[1]-sd[1])/(g.b[1]-g.b[0])*(H-1));if(i0<0||j0<0||i0>=W||j0>=H||g.z[j0*W+i0]>=q)continue;
   const st=[j0*W+i0];m[st[0]]=1;any=1;while(st.length){const k=st.pop(),i=k%W,j=(k/W)|0;const nb=[i>0?k-1:-1,i<W-1?k+1:-1,j>0?k-W:-1,j<H-1?k+W:-1];for(const n of nb)if(n>=0&&!m[n]&&g.z[n]<q){m[n]=1;st.push(n)}}}
  return any?m:null}
-function plvPaint(Y){if(Y<-28100||Y>1930)return;const GL=[];if(Y<=1000){if(PLUV)GL.push(...PLUV.L);else setTimeout(loadPluvial,0)}if(HLK)GL.push(...HLK.L);else setTimeout(loadHLK,0);
+function plvPaint(Y){if(Y<-28100||Y>1930)return;const GL=[];if(Y<=1000){if(PLUV)GL.push(...PLUV.L);else if(!plvT)setTimeout(()=>climWait(loadPluvial()),0)}if(HLK)GL.push(...HLK.L);else if(!hlkT)setTimeout(()=>climWait(loadHLK()),0);
  for(const g of GL){const m=plvMask(g,Y);if(!m)continue;const W=g.w,H=g.h,b=g.b,x0=Math.floor((b[2]+180)/360*TW),x1=Math.ceil((b[3]+180)/360*TW),y0=Math.floor((90-b[1])/180*TH),y1=Math.ceil((90-b[0])/180*TH);
   const id=tctx.getImageData(x0,y0,x1-x0,y1-y0),D=id.data,iw=x1-x0;
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let a=0;for(let s=0;s<4;s++){const lon=(x+.25+(s&1)*.5)/TW*360-180,lat=90-(y+.25+(s>>1)*.5)/TH*180,i=Math.round((lon-b[2])/(b[3]-b[2])*(W-1)),j=Math.round((b[1]-lat)/(b[1]-b[0])*(H-1));if(i>=0&&j>=0&&i<W&&j<H&&m[j*W+i])a+=.25}
@@ -2400,13 +2403,13 @@ let _cpY=NaN,_cpR={};const CPE={EU:.35,NA:.55,OC:.8};function cityPop(i,Y){const
 let borderL=null;
 async function loadBorders(){try{const r=await fetch('borders.json');if(!r.ok)return;const L=await r.json(),pts=[];for(const c of L)for(const ring of c[2])for(let i=0;i<ring.length-1;i++){const a=ring[i],b=ring[i+1];if(Math.abs(a[0]-b[0])>90)continue;for(const p of[a,b]){const v=v3(p[1],p[0],R+Math.max(0,hAt(p[1],p[0]))+.03);pts.push(v.x,v.y,v.z)}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pts),3));borderL=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));borderL.frustumCulled=false;scene.add(borderL)}catch(e){}}
-async function loadIce(){try{const r=await fetch('ice.json');if(!r.ok)return;const d=await r.json(),b=atob(d.rle),g=new Uint8Array(GW*GH);let o=0;for(let i=0;i+1<b.length;i+=2){const v=b.charCodeAt(i),n=b.charCodeAt(i+1);g.fill(v,o,o+n);o+=n}if(o!==GW*GH)return;ICEG=g;if(simY>-3e6&&simY<-5000){CLIM.sig=null;applyClimate(simY,true)}}catch(e){}}
+async function loadIce(){try{const r=await fetch('ice.json');if(!r.ok)return;const d=await r.json(),b=atob(d.rle),g=new Uint8Array(GW*GH);let o=0;for(let i=0;i+1<b.length;i+=2){const v=b.charCodeAt(i),n=b.charCodeAt(i+1);g.fill(v,o,o+n);o+=n}if(o!==GW*GH)return;ICEG=g;if(simY>-3e6&&simY<-5000)climRedo()}catch(e){}}
 let WATER=null;let BMD=null,BML=null;
 // Blue Marble local texture: each pixel's brightness over its ~13 px neighbourhood (x128, 0.72-1.3), for ice-age land detail
 function bmlMake(){const W=TW,H=TH,L=new Float32Array(W*H),T=new Float32Array(W*H),rr=6,n=2*rr+1;for(let k=0;k<W*H;k++)L[k]=BMD[k*4]*.3+BMD[k*4+1]*.55+BMD[k*4+2]*.15;
  for(let y=0;y<H;y++){const o=y*W;let s=0;for(let x=-rr;x<=rr;x++)s+=L[o+(x+W)%W];for(let x=0;x<W;x++){T[o+x]=s/n;s+=L[o+(x+rr+1)%W]-L[o+(x-rr+W)%W]}}
  BML=new Uint8Array(W*H);for(let x=0;x<W;x++){let s=0;for(let y=-rr;y<=rr;y++)s+=T[clamp(y,0,H-1)*W+x];for(let y=0;y<H;y++){const k=y*W+x;BML[k]=clamp(L[k]/(s/n+6),.72,1.3)*128;s+=T[Math.min(H-1,y+rr+1)*W+x]-T[Math.max(0,y-rr)*W+x]}}}
-async function loadBlueMarble(){if(BMD||simY<-3e6)return;try{const r=await fetch('tex/bluemarble.jpg');if(!r.ok)return;const bm=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=TW;c.height=TH;const x=c.getContext('2d');x.drawImage(bm,0,0,TW,TH);BMD=x.getImageData(0,0,TW,TH).data;CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
+async function loadBlueMarble(){if(BMD||simY<-3e6)return;try{const r=await fetch('tex/bluemarble.jpg');if(!r.ok)return;const bm=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=TW;c.height=TH;const x=c.getContext('2d');x.drawImage(bm,0,0,TW,TH);BMD=x.getImageData(0,0,TW,TH).data;climRedo()}catch(e){}}
 setInterval(()=>{if(!BMD&&simY>-3e6)loadBlueMarble()},15000);
 // paint by biome: tex/biomes.jpg holds 64x32-px cut-outs of the same Blue Marble mosaic (NASA, public domain), 4 present-day places per biome
 // (rows: rainforest, temperate broadleaf, boreal, dry woodland/savanna, desert, steppe; made by tools/biomeatlas.py). Deep-time land and ice-age
@@ -2414,11 +2417,11 @@ setInterval(()=>{if(!BMD&&simY>-3e6)loadBlueMarble()},15000);
 let BAT=null,BWT=null;const BCP=new Int8Array([-1,-1,-1,2,1,3,4,-1,0,-1,-1,-1,-1,-1,-1,-1,-1]),BCM=new Int8Array([-1,-1,5,2,1,5,4,3,0,-1,1,0,3,1,5,1,4]),BTC=new Float32Array(3);
 async function loadBiomeAtlas(){if(BAT)return;try{const r=await fetch('tex/biomes.jpg');if(!r.ok)return;const bm=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=256;c.height=192;const x=c.getContext('2d');x.drawImage(bm,0,0);BAT=x.getImageData(0,0,256,192).data;
  BWT=new Float32Array(256*128*24);for(let by=0;by<128;by++)for(let bx=0;bx<256;bx++)for(let cl=0;cl<6;cl++){let t=0;const o=(by*256+bx)*24+cl*4;for(let i=0;i<4;i++){const w=Math.pow(vn(bx/14+i*17.3,by/14+cl*5.1),3)+.01;BWT[o+i]=w;t+=w}for(let i=0;i<4;i++)BWT[o+i]/=t}
- if(simY<-4000){CLIM.sig=null;applyClimate(simY,true)}}catch(e){}}
+ if(simY<-4000)climRedo()}catch(e){}}
 function batCol(cl,x,y){const wu=x+(vn(x/23,y/23)-.5)*34,wv=y+(vn(x/23+9,y/23+4)-.5)*34;let u=((wu%128)+128)%128|0,v=((wv%64)+64)%64|0;if(u>63)u=127-u;if(v>31)v=63-v;
  const o=(((y>>3)&127)*256+((x>>3)&255))*24+cl*4;let r=0,g=0,b=0;for(let i=0;i<4;i++){const w=BWT[o+i],q=((cl*32+v)*256+i*64+u)*4;r+=BAT[q]*w;g+=BAT[q+1]*w;b+=BAT[q+2]*w}BTC[0]=r;BTC[1]=g;BTC[2]=b;return BTC}
-async function loadWater(){try{const r=await fetch('water.json');if(!r.ok)return;WATER=await r.json();CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
-async function loadCities(){loadBorders();if(simY<-5e6)loadPaleoDEM();loadBlueMarble();loadBiomeAtlas();loadWater();loadIce();loadQuakes();loadSpecies();loadJourneys();loadInventions();loadLandforms();loadDeepTime();loadWonders();loadExtinctions();loadStorms();loadBattles();loadMigrations();loadSky();loadWrecks();if(simY>-12000)loadHeritage();if(simY>1850)loadTall();try{const r=await fetch('cities.json');if(!r.ok)return;const L=await r.json();const n=L.length;
+async function loadWater(){try{const r=await fetch('water.json');if(!r.ok)return;WATER=await r.json();climRedo()}catch(e){}}
+async function loadCities(){loadBorders();if(simY<-5e6)climWait(loadPaleoDEM());climWait(loadBlueMarble());climWait(loadBiomeAtlas());climWait(loadWater());climWait(loadIce());loadQuakes();loadSpecies();loadJourneys();loadInventions();loadLandforms();loadDeepTime();loadWonders();loadExtinctions();loadStorms();loadBattles();loadMigrations();loadSky();loadWrecks();if(simY>-12000)loadHeritage();if(simY>1850)loadTall();try{const r=await fetch('cities.json');if(!r.ok)return;const L=await r.json();const n=L.length;
  CITY={n,name:L.map(x=>x[0]),lat:new Float32Array(n),lon:new Float32Array(n),pop:new Float64Array(n),cc:L.map(x=>x[4]),ct:[],gate:new Float32Array(n),fy:new Float32Array(n).fill(NaN),fr:new Uint8Array(n),U:new Float32Array(n*3)};
  const pos=new Float32Array(n*3),col=new Float32Array(n*3);
  L.forEach((x,i)=>{CITY.lat[i]=x[1];CITY.lon[i]=x[2];CITY.pop[i]=x[3];const ct=CC[x[4]]?CC[x[4]].ct:'';CITY.ct[i]=ct;CITY.gate[i]=cityGate(x[4],ct);if(typeof x[5]==='number'){CITY.fy[i]=x[5];CITY.fr[i]=x[6]?1:0;CITY.gate[i]=x[5]}const v=v3(x[1],x[2],1);CITY.U[i*3]=v.x;CITY.U[i*3+1]=v.y;CITY.U[i*3+2]=v.z;const r=R+Math.max(0,hAt(x[1],x[2]))+.03;pos[i*3]=v.x*r;pos[i*3+1]=v.y*r;pos[i*3+2]=v.z*r});
@@ -3779,7 +3782,7 @@ async function boot(){
  else{let ws=null;try{const r=await fetch('/api/world',{cache:'no-store'});if(r.ok)ws=await r.json()}catch(e){}const st0=ws&&ws.start?ws.start:+LS.get(KEY+'_start');started=st0||Date.now();if(!st0)LS.set(KEY+'_start',String(started));if(ws&&ws.start)window.__WEB=1;const sv=loadLocal();if(sv&&sv.start===started)restore(sv);else newWorld();$('clock').dataset.local='1'}
  if((window.__TEST&&window.__TESTY!==undefined)||PV!==null){const Y=PV!==null?PV:window.__TESTY;window.__OFF=dayAt(Y)-(Date.now()-started)/864e5;if(Y>=-70000){regen(Y)}else{simY=Y;A=[];AM.clear()}}
  for(const s of S){s.tier=tierAt(s,simY);if(s.tier===-1)s.rt=ruinTier(s);frameSite(s)}
- favSync(false);tally();applyClimate(simY,true);updSun();for(const z of WZ)frameSite(z);placeZones(simY);rebuildAll();
+ favSync(false);tally();SEASM=season();applyClimate(simY,true);CLRDY=true;CLP=false;if(!BMD&&simY>-3e6)climWait(loadBlueMarble());updSun();for(const z of WZ)frameSite(z);placeZones(simY);rebuildAll();
  if(A.length){const best=S.filter(x=>x.pop>0).sort((a,b)=>b.tier-a.tier||b.pop-a.pop);const fa=followId&&AM.get(followId);cam.t.copy(fa?S[fa.s].U:(best.length?pick(best.slice(0,6)).U:SK.omo.U))}
  else{const z=WZ.filter(z=>!z.water&&z.type!=='ocean').sort((a,b)=>b.key.length-a.key.length)[0];cam.t.copy(z?z.U:new THREE.Vector3(1,0,0))}
  cam.alt=1.1;setBtn();updHud()}

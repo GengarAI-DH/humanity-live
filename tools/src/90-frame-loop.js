@@ -43,7 +43,7 @@ async function boot(){
  else{let ws=null;try{const r=await fetch('/api/world',{cache:'no-store'});if(r.ok)ws=await r.json()}catch(e){}const st0=ws&&ws.start?ws.start:+LS.get(KEY+'_start');started=st0||Date.now();if(!st0)LS.set(KEY+'_start',String(started));if(ws&&ws.start)window.__WEB=1;const sv=loadLocal();if(sv&&sv.start===started)restore(sv);else newWorld();$('clock').dataset.local='1'}
  if((window.__TEST&&window.__TESTY!==undefined)||PV!==null){const Y=PV!==null?PV:window.__TESTY;window.__OFF=dayAt(Y)-(Date.now()-started)/864e5;if(Y>=-70000){regen(Y)}else{simY=Y;A=[];AM.clear()}}
  for(const s of S){s.tier=tierAt(s,simY);if(s.tier===-1)s.rt=ruinTier(s);frameSite(s)}
- favSync(false);tally();applyClimate(simY,true);updSun();for(const z of WZ)frameSite(z);placeZones(simY);rebuildAll();
+ favSync(false);tally();SEASM=season();applyClimate(simY,true);CLRDY=true;CLP=false;if(!BMD&&simY>-3e6)climWait(loadBlueMarble());updSun();for(const z of WZ)frameSite(z);placeZones(simY);rebuildAll();
  if(A.length){const best=S.filter(x=>x.pop>0).sort((a,b)=>b.tier-a.tier||b.pop-a.pop);const fa=followId&&AM.get(followId);cam.t.copy(fa?S[fa.s].U:(best.length?pick(best.slice(0,6)).U:SK.omo.U))}
  else{const z=WZ.filter(z=>!z.water&&z.type!=='ocean').sort((a,b)=>b.key.length-a.key.length)[0];cam.t.copy(z?z.U:new THREE.Vector3(1,0,0))}
  cam.alt=1.1;setBtn();updHud()}

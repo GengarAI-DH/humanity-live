@@ -50,7 +50,7 @@ function plateQ(k,Y){const my=-Y/1e6;if(!Q70[k]){const d=Q70D[k];if(!d)return pl
  if(my<=70){const e=PLW[k][1]<70?PLW[k][1]:5;let g=clamp((70-my)/(70-e),0,1);g=g*g*(3-2*g);return Q70[k].clone().slerp(QID,g)}
  return Q70C[k].clone().slerp(QID,clamp((my-70)/40,0,1)).multiply(plateQ0(k,my))}
 // PaleoDEM land and sea (public/paleodem.json, 65/70/75 Ma, int8 = metres/5), loaded lazily in deep time; null until then.
-let PDEM=null,PDEMP=false;async function loadPaleoDEM(){if(PDEM||PDEMP)return;PDEMP=true;try{const r=await fetch('paleodem.json');if(!r.ok)return;const d=await r.json(),m={};for(const a in d.m){const b=atob(d.m[a]),u=new Int8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)<<24>>24;m[a]=u}PDEM={w:d.w,h:d.h,m};if(simY<-5e6){CLIM.sig=null;applyClimate(simY,true)}}catch(e){}}
+let PDEM=null,PDEMP=false;async function loadPaleoDEM(){if(PDEM||PDEMP)return;PDEMP=true;try{const r=await fetch('paleodem.json');if(!r.ok)return;const d=await r.json(),m={};for(const a in d.m){const b=atob(d.m[a]),u=new Int8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)<<24>>24;m[a]=u}PDEM={w:d.w,h:d.h,m};if(simY<-5e6)climRedo()}catch(e){}}
 function pdemAt(la,lo,my){if(!PDEM||my<60||my>80)return null;const a=my<=70?(my<65?[65,65,0]:[65,70,(my-65)/5]):[70,75,Math.min(1,(my-70)/5)],W=PDEM.w;
  const fi=clamp(la+90,0,179.999),fj=clamp(lo+180,0,359.999),i=fi|0,j=fj|0,ti=fi-i,tj=fj-j,f=M=>(M[i*W+j]*(1-ti)*(1-tj)+M[(i+1)*W+j]*ti*(1-tj)+M[i*W+j+1]*(1-ti)*tj+M[(i+1)*W+j+1]*ti*tj)*5;
  const A=PDEM.m[a[0]],B=PDEM.m[a[1]];return a[2]?f(A)*(1-a[2])+f(B)*a[2]:f(A)}
@@ -203,6 +203,9 @@ function lakeIce(c){const p=c[c.length>>1];return iceAt(p[1],p[0])}
 // ---- ice-age and green-Sahara lakes at their dated shorelines: Lake Bonneville and Lake Lahontan (Great Basin, Oviatt 2015;
 // Adams & Rhodes 2019) and Lake Mega-Chad (Armitage et al. 2015; shoreline ~330 m, Schuster et al. 2005), each filled from its basin
 // floor up to the dated lake level over NOAA ETOPO 2022 elevation (public/pluvial.json, lazy, only for 28,000 BC to AD 1000) ----
+// late data files repaint the globe once together: each repaint is a 0.3-1 s freeze (3-4x on phones), and 3-5 used to land one after another in the first seconds
+let CLQ=0,CLP=false,CLRDY=false;function climRedo(){CLP=true;if(!CLQ)climFlush()}function climFlush(){if(!CLP||!CLRDY)return;CLP=false;CLIM.sig=null;applyClimate(simY,true)}
+function climWait(p){CLQ++;return Promise.resolve(p).catch(()=>{}).finally(()=>{if(--CLQ===0)climFlush()})}
 let PLUV=null,plvT=0;
 const PLVL={bonneville:[[-28051,0],[-28050,1300],[-23050,1370],[-16060,1552],[-16050,1445],[-13550,1445],[-10050,1285],[-9650,1295],[-9400,1283],[-9399,0]],
  lahontan:[[-28051,0],[-28050,1230],[-13550,1338],[-12550,1195],[-10050,1230],[-8550,1155],[-8549,0]],
@@ -214,16 +217,16 @@ const PLVL={bonneville:[[-28051,0],[-28050,1300],[-23050,1370],[-16060,1552],[-1
 const HLKL={tulare:[[-28051,0],[-28050,63],[1870,63],[1898,54.5],[1898.01,0]],owens:[[-28051,0],[-28050,1097],[1913.85,1097],[1926,1083.5],[1926.01,0]]};
 let HLK=null,hlkT=0;function hlkLev(k,Y){return Y<-28100||Y>2030?0:pw(HLKL[k],Y)}
 function hlkSig(Y){if(Y<-28100||Y>1930)return 0;let s='';for(const k in HLKL)s+=Math.round(hlkLev(k,Y)/2)+',';return s}
-async function loadHLK(){if(hlkT)return;hlkT=1;try{const r=await fetch('lakes19.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z;g.hk=1}HLK=d;CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
+async function loadHLK(){if(hlkT)return;hlkT=1;try{const r=await fetch('lakes19.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z;g.hk=1}HLK=d;if(simY>=-28100&&simY<=1930)climRedo()}catch(e){}}
 function plvLev(k,Y){return Y<-28100||Y>1000?0:pw(PLVL[k],Y)}
 function plvSig(Y){if(Y<-28100||Y>1000)return 0;let s='';for(const k in PLVL)s+=Math.round(plvLev(k,Y)/4)+',';return s}
-async function loadPluvial(){if(plvT)return;plvT=1;try{const r=await fetch('pluvial.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z}PLUV=d;CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
+async function loadPluvial(){if(plvT)return;plvT=1;try{const r=await fetch('pluvial.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z}PLUV=d;if(simY>=-28100&&simY<=1000)climRedo()}catch(e){}}
 // flood fill from each lake's seed to its level (4-neighbour, inside the grid); returns 1 per filled grid cell
 function plvMask(g,Y){const W=g.w,H=g.h,m=new Uint8Array(W*H);let any=0;for(const sd of g.s){const lev=g.hk?hlkLev(sd[0],Y):plvLev(sd[0],Y);if(!(lev>0))continue;const q=(lev-g.z0)/g.dz;
   const i0=Math.round((sd[2]-g.b[2])/(g.b[3]-g.b[2])*(W-1)),j0=Math.round((g.b[1]-sd[1])/(g.b[1]-g.b[0])*(H-1));if(i0<0||j0<0||i0>=W||j0>=H||g.z[j0*W+i0]>=q)continue;
   const st=[j0*W+i0];m[st[0]]=1;any=1;while(st.length){const k=st.pop(),i=k%W,j=(k/W)|0;const nb=[i>0?k-1:-1,i<W-1?k+1:-1,j>0?k-W:-1,j<H-1?k+W:-1];for(const n of nb)if(n>=0&&!m[n]&&g.z[n]<q){m[n]=1;st.push(n)}}}
  return any?m:null}
-function plvPaint(Y){if(Y<-28100||Y>1930)return;const GL=[];if(Y<=1000){if(PLUV)GL.push(...PLUV.L);else setTimeout(loadPluvial,0)}if(HLK)GL.push(...HLK.L);else setTimeout(loadHLK,0);
+function plvPaint(Y){if(Y<-28100||Y>1930)return;const GL=[];if(Y<=1000){if(PLUV)GL.push(...PLUV.L);else if(!plvT)setTimeout(()=>climWait(loadPluvial()),0)}if(HLK)GL.push(...HLK.L);else if(!hlkT)setTimeout(()=>climWait(loadHLK()),0);
  for(const g of GL){const m=plvMask(g,Y);if(!m)continue;const W=g.w,H=g.h,b=g.b,x0=Math.floor((b[2]+180)/360*TW),x1=Math.ceil((b[3]+180)/360*TW),y0=Math.floor((90-b[1])/180*TH),y1=Math.ceil((90-b[0])/180*TH);
   const id=tctx.getImageData(x0,y0,x1-x0,y1-y0),D=id.data,iw=x1-x0;
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let a=0;for(let s=0;s<4;s++){const lon=(x+.25+(s&1)*.5)/TW*360-180,lat=90-(y+.25+(s>>1)*.5)/TH*180,i=Math.round((lon-b[2])/(b[3]-b[2])*(W-1)),j=Math.round((b[1]-lat)/(b[1]-b[0])*(H-1));if(i>=0&&j>=0&&i<W&&j<H&&m[j*W+i])a+=.25}
