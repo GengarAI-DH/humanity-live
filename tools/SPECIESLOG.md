@@ -2,6 +2,22 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-29 · Run B (species: Paleogene South America, Africa, Antarctica, Australasia, India and the seas)
+- Era: Paleogene (66-34 Ma, arrives Jan 26, 2027). Added 73 extinct animals (species.json now 1,457 in "sp", 1,163 with dated sites in "fix"; species living in the Paleogene now 520, up from 449), each at its Paleobiology Database occurrences (up to 12 half-degree sites, own age ranges, labelled by formation and country; ranges ignore records whose age span is over 15 Myr).
+  - South America (28): Tiupampa, Bolivia (Pucadelphys, Mayulestes, Andinodelphys, Allqokirus, Molinodus, Tiuclaenus, Alcidedorbignya); Punta Peligro platypus relative Monotrematum; gondwanathere Sudamerica; notoungulates Isotemnus, Pleurostylodon, Oldfieldthomasia; astrapotheres Albertogaudrya, Scaglia; Protolipterna, Ernestokokenia; armadillo relatives Riostegotherium, Astegotherium; sparassodonts Arminiheringia, Procladosictis, Nemolestes; Eocaiman, Necrosuchus, Bretesuchus, Cerrejonemys; terror bird Paleopsilopterus; first monkeys and rodents Perupithecus, Cachiyacuy (start 41 Ma per Antoine et al. 2012).
+  - Peru coast (7): Peregocetus (4 m, four legs), Perucetus, Mystacodon, Cynthiacetus (also US Gulf/Atlantic), penguins Icadyptes, Perudyptes, Inkayacu.
+  - Africa (9): Eritherium, Lahimia, Abdounodus, Altiatlasius (Morocco); Seggeurius, Algeripithecus, Chambius (Algeria, Tunisia); Proteopithecus, Eremopezus (Fayum).
+  - Antarctica (4, Seymour Island): Antarctodon, Marambiotherium, Derorhynchus, Pujatodon.
+  - Australia and New Zealand (10): Murgon's Djarthia, Thylacotinga, Tingamarra, Chulpasia, Murgonemys; penguins Waimanu, Muriwaimanu, Sequiwaimanu, Kupoupou; Protodontopteryx.
+  - India and Pakistan (6): Himalayacetus, Indocetus, Dalanistes, Gandakasia, Vastanomys, Vasuki (giant snake, ~11-15 m, Datta & Bajpai 2024).
+  - Seas (9): Otodus obliquus, Isurolamna, sea turtles Puppigerus, Argillochelys, Eochelone; Monte Bolca fish Blochius, Eoplatax, Mene rhombea, Exellia.
+  - Left out: Aturia (genus runs into the Neogene, range unclear from this pull), Proeleginops and Lumbrera (no PBDB match), one Eochelone record from New Zealand (outlier; fact covers Europe). Sizes only where published (Peregocetus 4 m, Icadyptes and Inkayacu 1.5 m tall, Vasuki ~12 m).
+- Data access: PBDB occs/list read through Cloudflare Browser Rendering (approved host).
+- Handoff: no species/cards item fit the time (15-field scales and p_ duplicates need research and card-id mapping).
+- Viewer ideas: /api/ideas returned an empty list.
+- Smoke: new -60,500,000 case checks the batch loads, habitats, scale, ranges (Waimanu and Lahimia alive, Pucadelphys and Perucetus not), sites inside ranges and the dropped NZ Eochelone record.
+- Next run: C (history, Paleogene: then move on to the Neogene once the Paleogene gaps close).
+
 ## 2026-11-29 · Run A (dataset import: Paleobiology Database plant fossils of the Paleogene, second batch)
 - Era: Paleogene (66-34 Ma, arrives Jan 26, 2027). Pulled 2,605 Paleobiology Database occurrences (72.2 Ma to today) for 74 more macrofossil genera and merged them into 1,061 dated half-degree fossil sites (at most 80 per genus, Paleogene sites first) in species.json "plants" (now 167 plants, up from 93; 151 of them grow in the Paleogene). Chosen from the PBDB genus list of all vascular-plant occurrences from the Paleocene to the Oligocene, skipping what earlier runs had.
   - Southern forests (thin until now): Tasmanian cedar (Athrotaxis), Libocedrus, Papuacedrus, Retrophyllum, Prumnopitys, leatherwood (Eucryphia), turnipwood (Akania), supplejack (Ripogonum), Banksieaephyllum, Euproteaciphyllum (its 3 Wyoming records dropped: protea leaves there are doubtful).
