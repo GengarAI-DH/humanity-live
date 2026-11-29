@@ -43,7 +43,7 @@ function makeGlobe(){
     float g=mix(1.,.78+.44*d1.r,nearF*.75)*mix(1.,.86+.28*d2.g,midF*.6);
     diffuseColor.rgb*=mix(1.,g,land); diffuseColor.rgb+=land*nearF*(d1.b-.5)*.05; }`)};
  globe=new THREE.Mesh(globeGeo,gm);scene.add(globe);
- seaWater=new THREE.Mesh(new THREE.SphereGeometry(R-.01,256,128),new THREE.MeshPhongMaterial({color:0x1d5486,transparent:true,opacity:.32,specular:0x44556a,shininess:70,depthWrite:false}));seaWater.renderOrder=1;seaWater.visible=SEAFLOOR;scene.add(seaWater);
+ seaWater=new THREE.Mesh(new THREE.SphereGeometry(R-.01,256,128),new THREE.MeshPhongMaterial({color:0x1d5486,transparent:true,opacity:.32,specular:0x44556a,shininess:70,depthWrite:false}));seaWater.renderOrder=-1;/* drawn before the clouds: drawn after them it tinted every cloud over the sea blue-grey while clouds over land stayed white, so coastlines showed through thick cloud */seaWater.visible=SEAFLOOR;scene.add(seaWater);
  // atmosphere
  // Light scatters in the air: short (blue) wavelengths scatter most, so the sunlit limb glows blue; where sunlight crosses the long path
  // through the air at the terminator, blue is scattered away and the light left is orange-red; the night side has only faint airglow.
@@ -65,10 +65,16 @@ function makeGlobe(){
  const G_=(x,m,w)=>Math.exp(-(((x-m)/w)**2)),CB=lat=>.22+.42*G_(lat,5,7)-.17*G_(Math.abs(lat),23,8)+.34*G_(Math.abs(lat),55,11)*(lat<0?1.15:1)-.12*clamp((Math.abs(lat)-72)/12,0,1);
  // the cloud pattern (noise) is made once; how much of it shows in each place comes from the real monthly cloud cover (cloudPaint)
  // (domain-warped so cells, swirls and frontal bands form instead of straight streaks; mid-latitude cloud is still drawn out along the westerlies)
- const CN=new Float32Array(1024*512),t0_=performance.now();for(let y=0;y<512;y++)for(let x=0;x<1024;x++){const lat=90-y/512*180,ml=clamp((Math.abs(lat)-30)/20,0,1),sx_=1+ml*.9,wx=(vn(x/90,y/45)-.5)*3.2,wy=(vn(x/90+17,y/45+9)-.5)*2.4;CN[y*1024+x]=fbm(x/(60*sx_)+wx,y/52+wy)*.7+fbm(x/(18*sx_)+wx*2.6,y/16+wy*2.6)*.4}
+ // two finer octaves add the small cumulus cells and ragged edges seen in satellite photos. The pattern wraps around the planet: the last
+ // 96 columns blend into the noise continued past 180 degrees (variance kept), so there is no seam in the Pacific, and the texture repeats
+ // (the drift shift used to clamp at the edge and smear straight streaks).
+ const cnF=(x,y)=>{const lat=90-y/512*180,ml=clamp((Math.abs(lat)-30)/20,0,1),sx_=1+ml*.9,wx=(vn(x/90,y/45)-.5)*2.6,wy=(vn(x/90+17,y/45+9)-.5)*2;
+  return fbm(x/(60*sx_)+wx,y/52+wy)*.7+fbm(x/(18*sx_)+wx*2.6,y/16+wy*2.6)*.4+(vn(x/(5*sx_)+wx*5,y/5+wy*5)-.5)*.14+(vn(x/2.2,y/2.2)-.5)*.06};
+ const CN=new Float32Array(1024*512),t0_=performance.now();let cnM=0;for(let y=0;y<512;y++)for(let x=0;x<1024;x++)cnM+=CN[y*1024+x]=cnF(x,y);cnM/=1024*512;
+ for(let y=0;y<512;y++)for(let x=928;x<1024;x++){let s=(x-928)/96;s=s*s*(3-2*s);CN[y*1024+x]=cnM+(CN[y*1024+x]*(1-s)+cnF(x-1024,y)*s-cnM)/Math.sqrt((1-s)*(1-s)+s*s)}
  if(window.__TEST)window.__CLDMS=performance.now()-t0_;
  CLD={cx,ci,N:CN,q:CN.filter((_,i)=>i%37===0).sort(),CB,key:'',t:0};cloudPaint(null);
- clouds=new THREE.Mesh(new THREE.SphereGeometry(R+3.2,128,64),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false,opacity:.5}));scene.add(clouds);setTimeout(loadCloudClim,2500);
+ clouds=new THREE.Mesh(new THREE.SphereGeometry(R+3.2,128,64),new THREE.MeshLambertMaterial({map:Object.assign(new THREE.CanvasTexture(cc),{wrapS:THREE.RepeatWrapping}),color:0xc4c4c4,/* full sun plus sky light no longer burns thick cloud to flat white */transparent:true,depthWrite:false,opacity:.5}));scene.add(clouds);setTimeout(loadCloudClim,2500);
  // cloud formations drift with the real wind belts (trade winds blow west in the tropics, westerlies blow east in mid-latitudes) and slowly form and break up (flow-map blend of two drifting copies)
  clouds.material.onBeforeCompile=sh=>{sh.uniforms.uCT={value:0};clouds.userData.u=sh.uniforms.uCT;sh.uniforms.cSun=ATMU.uSun;
   // day and night are worked out per pixel from the real Sun direction, with a soft twilight band (about 20 degrees, sun from 7 degrees below
@@ -121,7 +127,7 @@ async function loadCloudClim(){if(CLM)return;try{const r=await fetch('tex/clouds
 function cloudPaint(G){if(!CLD)return;const{ci,N,q}=CLD,D=ci.data,nq=q.length-1;
  for(let y=0;y<512;y++){const lat=90-(y+.5)/512*180,gy=clamp((90-lat)/2-.5,0,89),y0=Math.floor(gy),y1=Math.min(89,y0+1),fy=gy-y0;
   for(let x=0;x<1024;x++){let f;if(G){const gx=((x+.5)/1024*180-.5+180)%180,x0=Math.floor(gx),x1=(x0+1)%180,fx=gx-x0;f=(G[y0*180+x0]*(1-fx)+G[y0*180+x1]*fx)*(1-fy)+(G[y1*180+x0]*(1-fx)+G[y1*180+x1]*fx)*fy}else f=clamp(CLD.CB(lat)+.1,.05,.9);
-   const i=y*1024+x,v=N[i]-q[clamp(Math.round((1-f)*nq),0,nq)],p=i*4,a=clamp(v/.05,0,1);D[p]=D[p+1]=D[p+2]=255;D[p+3]=a*(170+85*clamp(v/.16,0,1))}}
+   const i=y*1024+x,v=N[i]-q[clamp(Math.round((1-f)*nq),0,nq)],p=i*4,a=clamp(v/.035,0,1),th=clamp(v/.22,0,1);D[p]=D[p+1]=D[p+2]=165+90*th;D[p+3]=a*(150+105*clamp(v/.1,0,1))}}
  CLD.cx.putImageData(ci,0,0);if(clouds&&clouds.material.map)clouds.material.map.needsUpdate=true}
 // repaints the clouds when the month moves on (about every 3 days) or the era crosses 10,000 BC; checked every few seconds
 function cloudTick(force){if(!CLD||!CLM)return;const t=performance.now();if(!force&&t-CLD.t<4000)return;CLD.t=t;const now=new Date(),doy=(now-Date.UTC(now.getUTCFullYear(),0,1))/864e5,mf=((doy-15.2)/30.44+12)%12,zon=simY<-10000,key=(zon?'z':'m')+Math.round(mf*10);if(key===CLD.key)return;CLD.key=key;
