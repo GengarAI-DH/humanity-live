@@ -25,7 +25,6 @@ Everything you implement must be as correct as possible in every way: real posit
 - 2026-11-29 (seen by the map speed run, not checked): in 1500 at Osaka/Kyoto the city label reads "Osaka · 652k" (looks like a modern figure) and the Kyoto info card says "City · 0 people". Check cityPop for 1500 and the Kyoto settlement population.
 
 ## species (species and inventions)
-- 2026-11-29 (plants import): some older rows in species.json "plants" have sites outside their own first/last dates (Redwood (Sequoia) has sites older than its first date; Dawn redwood (Metasequoia) has sites younger than its last). plantPick filters by both, so nothing wrong shows, but the ranges should be set from the sites or the sites clipped. Found by a smoke check. (dataset run)
 - 2026-11-28 (found while adding species, needs a decision): species.json rows with 15 fields carry their source text at index 14, where the loader reads the size scale; the loader now ignores a non-number there (scale 1), but those rows (e.g. stegodon, sivatherium, proconsul, megalotragus) never had a scale. Give them real scales in a later species run. (species run)
 - 2026-11-27: Devin asked for the full roster of life ~70 million years ago in the right places: more Maastrichtian dinosaurs, mammals, insects and plants per region from the Paleobiology Database (72-66 Ma occurrences), each placed only where its fossils are. Progress 2026-11-28: Maastrichtian vertebrates with body fossils in PBDB are now nearly all in (36 added this run); insects and plants per region still to do. (viewer report)
 

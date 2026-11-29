@@ -1,6 +1,10 @@
 [
  {
   "when": "Nov 29",
+  "text": "95 more animals of the world after the asteroid, each at its real fossil sites from the Paleobiology Database: early horses, tapirs and primates of Wyoming's Eocene, the Messel pit's horses, bats and hedgehog relatives, White River rabbits and false cats, Asian rhino relatives, the first walking whales of Pakistan, a giant Antarctic penguin, early toothed whales and sea cows."
+ },
+ {
+  "when": "Nov 29",
   "text": "The page opens about 2 seconds sooner with fewer stalls: the globe now repaints once when its map files arrive instead of five times, and real satellite colours appear right after the world opens."
  },
  {
@@ -154,9 +158,5 @@
  {
   "when": "Nov 28",
   "text": "Follow any animal from its card; a strip shows who you're following with a Stop button."
- },
- {
-  "when": "Nov 28",
-  "text": "Search: type any animal, plant, place or event (try \"velociraptor\") from Explore and it flies you there. Things from another era are marked so you know they aren't alive right now."
  }
 ]

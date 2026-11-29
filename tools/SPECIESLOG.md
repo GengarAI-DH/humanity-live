@@ -2,6 +2,23 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-29 · Run B (species: Paleogene North America, Europe, Asia and seas)
+- Era: Paleogene (66-34 Ma, arrives Jan 26, 2027). Added 95 extinct animals (species.json now 1,384 in "sp", 1,099 with dated sites in "fix"; species living in the Paleogene now 449, up from 364), each at its Paleobiology Database occurrences (up to 12 half-degree sites, own age ranges, labelled by formation and country).
+  - After the impact, Paleocene (12): Periptychus, Arctocyon, Titanoides, Psittacotherium, Ectoganus, Carpolestes, Pleuraspidotherium, Archaeolambda, Carodnia, Cerrejonisuchus, Anthracosuchus, Crossvallia (giant penguin, Antarctica and New Zealand).
+  - Eocene North America (Willwood, Wind River, Bridger, Green River, Uinta; 45): horses Protorohippus, Orohippus; tapir relatives Heptodon, Helaletes; Hyopsodus, Meniscotherium, Ectocion; primates Cantius, Pelycodus, Tetonius, Omomys, Smilodectes; predators Oxyaena, Patriofelis, Machaeroides, Sinopa, Tritemnodon, Didymictis, Viverravus, Uintacyon, Miacis, Vulpavus; Paramys, Esthonyx, Trogosus, Stylinodon, Metacheiromys; brontotheres Palaeosyops, Mesatirhinus; Eobasileus, Homacodon, Achaenodon, Protoreodon; birds Presbyornis, Lithornis, bat Icaronycteris; turtles Echmatemys, Baptemys; snake Boavus.
+  - Late Eocene-Oligocene North America (White River; 9): Leptomeryx, Hypertragulus, Miohippus, Palaeolagus, Leptictis, Daphoenus, Dinictis, Agriochoerus, Tonsala (plotopterid).
+  - Europe (Messel, Geiseltal, Quercy; 14): Europolemur, Propalaeotherium, Eurohippus, Pholidocercus, Macrocranion, Palaeochiropteryx, Messelornis, Lophiodon, Xiphodon, Cainotherium, Necrolemur, Plagiolophus (plus Arctocyon and Pleuraspidotherium above).
+  - Asia (14): Juxia, Forstercooperia, Gomphos, Asiocoryphodon, Lophialetes, Deperetella, Ichthyolestes, Nalacetus (pakicetid whales, Pakistan), Siamopithecus (Krabi, Thailand), Tsaganomys, Desmatolagus, Copepteryx (plotopterid, Japan).
+  - Africa and Australia (4): Catopithecus, Parapithecus, Biretia; Australonycteris (Murgon bat).
+  - Seas (6): Kekenodon, Agorophius, Xenorophus, Simocetus, Physogaleus, Prorastomus.
+- Ranges from PBDB with the previous run's rule (records spanning 8 Myr or less; 5+ records: second-oldest/second-youngest bound). Sites outside the range dropped, site ages clipped. Existing meshes only (quad, thero, ankylo, whale, fish, ptero).
+- Skipped: sea turtles Puppigerus and Argillochelys (no swimming turtle body; the turtle body walks on land), Green River fishes (freshwater; the sea habitat would put them in the ocean), Claenodon (probably Arctocyon), Gandakasia (placement unsure), Tingamarra (placement disputed), Anagale, Pastoralodon (one record each), Plotopterum (Miocene). Kopidodon, Halitherium and Amphipithecus returned no PBDB records under those names.
+- Handoff (species): plant rows now have every site clipped to the plant's own first/last dates (22 sites clipped, 5 dropped; Sequoia and Metasequoia included); handoff item closed. Smoke checks it for all plants.
+- Data access: PBDB read through Cloudflare Browser Rendering (approved host), summarised on that side.
+- Viewer ideas: /api/ideas returned an empty list.
+- Smoke: new -48 Ma case checks the load, ranges (Heptodon, Smilodectes, Eurohippus alive; Leptomeryx, Periptychus, Tsaganomys not), habitats, scale, sites inside ranges, and plant sites inside plant ranges.
+- Next run: C (history: Paleogene climate events and recovery stories).
+
 ## 2026-11-29 · Run A (dataset import: Paleobiology Database plant fossils of the Paleogene)
 - Era: Paleogene (66-34 Ma, arrives Jan 26, 2027). Pulled the PBDB genus list of all vascular-plant occurrences in the Paleocene to Oligocene (1,507 genera, ranked by occurrence count), then 3,097 occurrences (72.2 Ma to today) for 33 chosen macrofossil genera, merged into 1,001 dated half-degree fossil sites (at most 80 per genus, Paleogene sites first) in species.json "plants" (now 93 plants, up from 60).
   - Living genera: grape (Vitis), porcelain berry (Ampelopsis), Platycarya, climbing fern (Lygodium), dogwood (Cornus), hackberry (Celtis), Viburnum, tupelo (Nyssa), chain fern (Woodwardia), sumac (Rhus), mangrove fern (Acrostichum), sweetleaf (Symplocos), Meliosma, hardy rubber tree (Eucommia), Engelhardia, sweetfern (Comptonia), Lomatia, Dacrycarpus, Acmopyle, sensitive fern (Onoclea), cherry (Prunus), wheel wingnut (Cyclocarya), tulip tree (Liriodendron), Mastixia, Gymnostoma.
