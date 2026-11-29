@@ -85,6 +85,8 @@ const wikiOf = n => WIKIT[n] || WIKIT[String(n).split(':')[0].trim()] || null;
 for (const b of lit('BIG') || []) add('ev', b[1], b[1], b[0], /asteroid|mass extinction|atomic|moon|supereruption/i.test(b[1]) ? 5 : 4, '', wikiOf(b[1]) || b[1], 1);
 // milestones and smaller events (Wikipedia titles from the page's WIKI table, matched on the whole name or the part before a colon)
 for (const d of lit('DISC') || []) add('ms', d[1], d[1], d[0], 2, '', wikiOf(d[1]), 0);
+// deep-time milestones (deeptime.json: fossil sites, climate swings, impacts, each with its sourced fact; found by opening the event's info card)
+for (const e of (J('deeptime.json') || {}).dt || []) if (e && typeof e[0] === 'number' && e[1]) add('ms', e[1], e[1], e[0], e[4] === 'impact' ? 4 : e[4] === 'extinct' || e[4] === 'climate' ? 3 : 2, e[5], e[6] || '', 0);
 // wonders
 for (const w of (J('wonders.json') || {}).won || []) add('wo', w[0], w[0], w[1], 3, w[9], w[8], 0);
 // journeys

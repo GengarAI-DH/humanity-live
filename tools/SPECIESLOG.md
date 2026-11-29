@@ -2,6 +2,20 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-29 · Run C (history: Paleogene recovery, PETM and Eocene stories)
+- Era: Paleogene (66-34 Ma, arrives Jan 26, 2027). Added 54 hand-checked deep-time milestones to public/deeptime.json (now 140; 90 fall in the Paleogene season, up from 36), each at its real site with a fact line, Wikipedia title and paper or agency source:
+  - Impact aftermath (6): Tanis fish with spherules in their gills, ground birds surviving the forest collapse, life back in the Chicxulub crater within years, impact winter in the Brazos River beds, the crater's hydrothermal system, Stevns Klint bryozoan mounds.
+  - Paleocene (7): Castle Rock rainforest 1.4 Myr after the impact, India racing north, Zumaia reference section, Fort Union coal swamps, Giant's Causeway lavas, Otodus obliquus, Gastornis.
+  - PETM (9): Norwegian vent complexes, ocean acidification and the benthic foram extinction, a 23 °C Arctic, Apectodinium worldwide, primates/horses/artiodactyls arriving in Wyoming, plant migration, more insect damage, the end of the spike, North Atlantic opening.
+  - Early and middle Eocene (21): Fur Formation ash, oldest songbirds (Murgon), Cambaytherium and Cambay amber, McAbee, London Clay fruits, Patagonian eucalyptus, Antarctic palms, Bolca reef fish, Republic rose family, Pezosiren, Indohyus, Ambulocetus, Maiacetus birth, Hawaiian-Emperor bend, first Arctic sea ice, Kishenehn blood-fed mosquito, Axel Heiberg dawn redwoods, Andrewsarchus, Antarctic marsupials, Pondaung anthropoids, Baltic amber.
+  - Late Eocene and the cooling (11): East Greenland icebergs, Moeritherium, Arsinoitherium, Popigai and Chesapeake Bay impacts (shown as impacts), Tasmanian Gateway, Florissant, CO2 falling below the Antarctic ice threshold, Massignano reference section, Pacific carbonate compensation depth drop.
+- Cards: tools/cards.js now turns every deeptime.json entry into a milestone card with its own fact and Wikipedia title (impacts Epic, climate and extinction Rare, others Uncommon); found by opening the event's info card. All 140 deep-time entries are now cards.
+- Left out: numbers that could not be confirmed (Fur Formation ash-layer count, Geiseltal fossil totals, Itaboraí age), Chesapeake impactor size kept to the low USGS figure (3 km, visual only), Popigai to the low estimate (5 km).
+- Handoff: no species/cards item fit the time (15-field scales and p_ duplicates need research and card-id mapping).
+- Viewer ideas: /api/ideas returned an empty list (read through Cloudflare Browser Rendering).
+- Smoke: new -55,990,000 case checks the batch loads, DISC order, facts, sources and places (Florissant), the Popigai impact kind and size, and the PETM extinction date.
+- Next run: A (dataset import, Paleogene).
+
 ## 2026-11-29 · Run B (species: Paleogene North America, Europe, Asia and seas)
 - Era: Paleogene (66-34 Ma, arrives Jan 26, 2027). Added 95 extinct animals (species.json now 1,384 in "sp", 1,099 with dated sites in "fix"; species living in the Paleogene now 449, up from 364), each at its Paleobiology Database occurrences (up to 12 half-degree sites, own age ranges, labelled by formation and country).
   - After the impact, Paleocene (12): Periptychus, Arctocyon, Titanoides, Psittacotherium, Ectoganus, Carpolestes, Pleuraspidotherium, Archaeolambda, Carodnia, Cerrejonisuchus, Anthracosuchus, Crossvallia (giant penguin, Antarctica and New Zealand).
