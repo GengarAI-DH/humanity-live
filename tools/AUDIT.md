@@ -1,5 +1,19 @@
 # Realism audit log (newest first)
 
+## 2026-11-29 (daily accuracy audit, slice 4 of 7: historical events, cities, people, heritage sites)
+Slice rotation: day of year mod 7 (0 animals, 1 plants, 2 on-screen sample dates, 3 sky, 4 history/cities/heritage, 5 card text, 6 climate/sea/continents/impact). Next run: slice 5 (card and fact text).
+Audited: all 64 rows of public/events.json and the BIG timeline in tools/src/72; city population curve (cityPop) for 12 large cities at 1, 1000, 1500, 1700, 1800, 1900, 1950, 1969; heritage.json Wikidata build years for 36 ancient cultural sites given to the year.
+Checked fine: event years Marathon to Russia-Ukraine; Chicxulub 66.04 Ma, PETM 56 Ma, Toba 74 ka, Lucy 3.2 Ma; heritage years for Copan 427, Venice 421, Kairouan 670, Cyrene 631 BCE, Susa 4395 BCE, Palenque 226 BCE, Persepolis, Taj Mahal, Alhambra.
+Fixed:
+- Yellowstone supereruption (Lava Creek Tuff) moved from 640,000 to 631,000 years ago in the timeline, milestones, events.json and the Yellowstone landform card (USGS Yellowstone Volcano Observatory; Matthews, Vazquez and Calvert 2015, Geochemistry Geophysics Geosystems, 40Ar/39Ar 631.3 +/- 4.3 ka).
+- Japanese cities before 1950 used the flat 1970-2018 growth exponent (0.5), so Edo/Tokyo read 3.4M in 1800 and 2.3M in 1500, Osaka 652k in 1500. Before 1950 they now grow like the rest of the world (x^1.6) from their 1950 size: Edo 1.2M in 1800 (about 1M in the 1700s, Britannica "Tokyo"), Osaka 0.34M (about 0.4M, Britannica "Osaka"), Tokyo 5.37M in 1950 (census 5.39M). Smoke case 1801 added.
+Not changed (needs Devin's call):
+- European and North American cities have the same problem in the other direction: with exponents 0.35/0.55 applied to all of the past, London reads 3.3M in 1500 (real about 50k), Rome 0.66M in year 1 and 0.85M in 1500, Paris 0.78M in 1500. Moving them to the Japan rule fixes the early centuries but makes 1900 too low (London 3.0M vs 6.5M, Paris 0.73M vs 2.7M). A per-city anchor table (Chandler 1987; Modelski 2003) would be the real fix.
+- Tokyo has no founding year, so a 0.36M city shows at Edo in 1500 (Edo was a small castle town until 1590). Osaka has no gate either (city grew from 1583, Osaka Castle).
+- Uruk label still at the Babylon/Baghdad site (from the last run).
+- Wikidata build years that look doubtful: Teotihuacan 179 BCE and Chichen Itza 455 shown as exact years; Acre 1500 BCE (city is Early Bronze Age); Minoan palaces 1650 BCE (first palaces about 1900 BCE); Potala Palace 637 (present palace 1645). Could not reach a source page this run to confirm.
+- "Mongols invade the Khwarazmian Empire" sits at 1220; the invasion began in 1219, but the scene shows the fall of Samarkand (1220), so left.
+
 ## 2026-11-29 (plants, from the species/dataset run)
 Fixed: modern tree genera shown in the Late Cretaceous from old leaf records. Walnut (Juglans), ash (Fraxinus), poplar (Populus), willow (Salix), fig (Ficus), alder (Alnus), fir (Abies), sweetgum (Liquidambar), Sassafras, katsura (Cercidiphyllum) and laurel (Laurus) now start no earlier than 66 Ma; their Cretaceous Paleobiology Database records are leaf identifications made before modern revisions (many Cretaceous "Cercidiphyllum" leaves are now Trochodendroides, which is added as its own extinct plant). Abies and Salix start at 56 Ma (their earliest sites after the clip). Not done: a per-genus check of the accepted first appearance inside the Paleogene.
 
