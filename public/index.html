@@ -607,8 +607,8 @@ function hAt0(lat,lon){let gx=(lon+180)*2-.5,gy=(90-lat)*2-.5;const i0f=Math.flo
 function hAt(lat,lon){const b=hAt0(lat,lon);return HRP?b+hrW(lat,lon):b}
 const hDir=(x,y,z)=>{const p=ll(x,y,z);return hAt(p[0],p[1])};
 // ---- sharper mountains up close: 4 arc-minute NOAA ETOPO1 tiles (public domain; Amante & Eakins 2009) for the big mountain regions,
-// (also Caucasus, Tian Shan, Japan, New Zealand's Southern Alps, the Alaska Range), fetched only when the camera is low over one, shown on a fine ground patch that blends into the 0.5-degree globe at its edges ----
-const HRT=[['himalaya',26,40,68,98,35],['alps',43,49,4,17,20],['andes_n',-18,8,-82,-62,30],['andes_s',-45,-18,-76,-62,30],['eafrica',-12,15,28,44,25],['rockies',32,50,-118,-104,20],['caucasus',39,45,38,50,20],['tianshan',40,46,68,90,25],['japan',30,46,128,146,12],['nz',-47,-34,165,179,12],['alaska',58,66,-156,-138,25]],HRC={},HRN=10,HRS=12,HRST=180/256;
+// (also Caucasus, Tian Shan, Japan, New Zealand's Southern Alps, the Alaska Range, the Pamir, Scandinavia, the Atlas, the Pyrenees and the Appalachians), fetched only when the camera is low over one, shown on a fine ground patch that blends into the 0.5-degree globe at its edges ----
+const HRT=[['himalaya',26,40,68,98,35],['alps',43,49,4,17,20],['andes_n',-18,8,-82,-62,30],['andes_s',-45,-18,-76,-62,30],['eafrica',-12,15,28,44,25],['rockies',32,50,-118,-104,20],['caucasus',39,45,38,50,20],['tianshan',40,46,68,90,25],['japan',30,46,128,146,12],['nz',-47,-34,165,179,12],['alaska',58,66,-156,-138,25],['pamir',36,43,66,80,30],['scand',57,71,4,31,10],['atlas',28,37,-10,11,15],['pyrenees',40,46,-4,5,15],['appal',33,46,-85,-68,10]],HRC={},HRN=10,HRS=12,HRST=180/256;
 let HRP=null,hrMesh=null,hrT=0;
 function hrTile(lat,lon){for(const t of HRT)if(lat>t[1]+1.5&&lat<t[2]-1.5&&lon>t[3]+1.5&&lon<t[4]-1.5)return t;return null}
 function hrLoad(t){if(HRC[t[0]]!==undefined)return;HRC[t[0]]=null;fetch('topo/'+t[0]+'.bin').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return;const W=(t[4]-t[3])*15+1,H=(t[2]-t[1])*15+1;if(b.byteLength!==W*H)return;HRC[t[0]]={t,W,H,z:new Uint8Array(b)}}).catch(()=>{})}
