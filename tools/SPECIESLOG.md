@@ -2,6 +2,18 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-29 · Run C (inventions and things people made, sixth batch)
+- Added 87 entries to public/inventions.json (now 623), each a new timeline event and Invention card, filling the Americas, Asia, Africa, Oceania, medicine and spaceflight:
+  - Ancient: Royal Game of Ur, Plimpton 322, Phaistos Disc, Poverty Point, Dover boat, Hurrian Hymn, Tutankhamun's mask, Chavín de Huántar, Library of Ashurbanipal, Monte Albán, Nazca Lines.
+  - AD 100-1700: Shuowen Jiezi, Trajan's Column, Lord of Sipán, Armenian alphabet, Yungang and Longmen grottoes, Brahmagupta, Cheomseongdae, Temple of the Inscriptions, Seokguram, Copán Hieroglyphic Stairway, Bonampak murals, Samarra minaret, Glagolitic, al-Sufi's Book of Fixed Stars, Tale of Genji, Byōdō-in, Lilavati, Haʻamonga ʻa Maui, Catalan Atlas, Kangnido, Florentine Codex, Si-o-se-pol, Fasil Ghebbi.
+  - 1797-1955: Garnerin's parachute, morphine, quinine, Portland cement, friction match, Cree syllabics, Thames Tunnel, safety pin, Cayley's glider, Ictíneo II, Hansen (leprosy), Laveran (malaria), SS Dunedin, OED, Esperanto, Lilienthal, cultured pearls, Corinth Canal, Yersin (plague), yellow fever mosquito, blood groups, Autochrome, cloud chamber, theremin, Flying Doctor, cyclotron, electron microscope, González Camarena colour TV, defibrillation, maser, caesium clock.
+  - 1964-2019: computer mouse, Moog, drip irrigation, Jaipur Foot, Unix, CCD, low-loss optical fibre, hybrid rice, VisiCalc, compact disc, H. pylori, HIV, MP3; space: Mariner 4, Luna 9, Pioneer 10, Viking 1, Shenzhou 5, Hayabusa, Philae, Chang'e 4 (placed at their launch or landing site, as earlier space entries).
+- Skipped big buildings already in wonders.json (Göbekli Tepe, Newgrange, Djoser, Borobudur, Cahokia, Pantheon, Himeji and others) and things whose dates or places vary too much between sources (Đông Sơn drums, coffee in Yemen, Banaue terraces). Removed a Corinth Canal wall height and a Sipán year that could not be confirmed; ranges marked "about".
+- Handoff: no species/cards item fit in the time (scales for 15-field rows, p_ duplicates and missing card facts need code work); the Kyoto 1500 population item (content) is still open.
+- Viewer ideas: /api/ideas returned an empty list (read through Cloudflare Browser Rendering).
+- Smoke: new 1966 case checks the batch loads, places (Thames Tunnel), DISC order, no duplicates, scene kinds (Lilienthal and Garnerin fly, Thames Tunnel builds, Luna 9 is space) and facts.
+- Next run: A (dataset import).
+
 ## 2026-11-29 · Run B (species: Oligo-Miocene Australia and South America, Paleogene Africa and its seas)
 - Added 88 extinct animals (species.json now 1,289 in "sp", 1,010 with dated sites in "fix"), each placed at its Paleobiology Database occurrences (up to 12 half-degree sites with their own age ranges, labelled by formation and country).
   - Australia (22): Gumardee, Litokoala, Ilbandornis, Emuarius, Nambaroo, Balbaroo, Muramura, Yalkaparidon, Nimbacinus, Wynyardia, Pseudaptenodytes, Anthropodyptes, Kolopsis, Trilophosuchus, Hadronomas, Silvabestius, Euryzygoma, Wilaru, Nambashag, Naraboryctes; seas: Prosqualodon, Willungacetus.
