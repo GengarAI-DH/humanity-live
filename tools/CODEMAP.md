@@ -35,7 +35,8 @@ Rules for every job:
 | 36-space-sky.js | moon, sun sprite, planets (PLE, kep, helio, updPlanets), satellites, ISS, rockets (PADS, updRockets), `updSpace` |
 | 38-weather-storms-volcanoes.js | local weather (WX, wxPick, updWeather), storms (STORMS, stormPos, stormTrack), wildfires (fireFuel, fireTell), meteors, eruptions (PLUMES), `updDisasters` |
 | 40-data-events.js | loaders for public/*.json event feeds: landforms, deeptime, storms, sky, extinctions, inventions, quakes, NCEI quakes, hazards (tsunamis, eruptions), battles; their facts and fire* functions |
-| 42-heritage-towers-wrecks-migrations.js | UNESCO heritage (loadHeritage), tall buildings (loadTall), shipwrecks (loadWrecks, wreckScene), quake rings and plumes, migrations (loadMigrations, MGX) |
+| 42-heritage-towers-wrecks-lighthouses-dams.js | UNESCO heritage (loadHeritage), tall buildings (loadTall), shipwrecks (loadWrecks, wreckScene), lighthouses (light characteristics, night flashes), dams (DM, dmP points, dmTap) |
+| 43-quakes-plumes-migrations.js | earthquake events (fireQuake), eruption plumes (startPlume, updPlumes, PLUMES), great migrations (loadMigrations, MGX, updMig) |
 | 44-agent-movement.js | per-frame movement of people and domestic animals (pickTarget, updAgents, updAnimals), sunDir |
 | 46-camera.js | camera/drone: camFrame, camUpdate, flyTo, follow, tour captions, touch and pointer input (tap) |
 | 48-cities-labels-tags.js | countries and borders, ice, Blue Marble and biome atlas textures, water, real cities (loadCities, cityGate, updCities), founding events (FD), geography labels, name tags |
@@ -44,9 +45,11 @@ Rules for every job:
 | 54-severe-weather.js | tornadoes, thunderstorms, blizzards, dust storms, heatwaves, floods, landfalls (wxEvents) |
 | 56-cinematics.js | cinematics for events (cine, updCine), extinctions view (renderExt), quality levels (QG, applyQ, govern), MOBILE |
 | 58-watch-together-chat.js | weather at the drone (tempAt, recorded weather RWX), badges, Now list, while you were away, clips, music, narration, streamer mode, live chat/viewers/alerts (liveInit, liveConnect, drawChat), historic journeys |
-| 60-wonders-ideas-tour.js | world wonders (WONDERS, updWonders, showWonder), follow, ideas box, privacy, guided tour (TOUR, runTour), analytics, ad slot |
+| 60-wonders.js | world wonders (LMAT/GBox/GCyl/GDome/GPyr shape helpers, WONDERS, updWonders, updWall, showWonder) |
+| 61-follow-ideas-tour-analytics.js | follow a species to extinction (FOLX, toggleFollowSp, fxCheck), ideas board (openIdeas, ideaSend), chat safety 13+ and privacy (need13, showPrivacy), first-visit tour (TOUR, runTour, endTour), analytics and crash reports (analytics, track), ad slot (adSlot) |
 | 62-cards.js | trading cards client: CARDS, packs, serials, card quests and quizzes (cState, cQuiz, cardFound), Google sign-in button, builder art |
-| 64-play-as-animal-settings.js | play as an animal (PLAY, playAs, playSteer, playEat, updPlay), card witnessing, big labels, region labels, Settings sheet (openSettings), share view, live viewer count |
+| 64-play-as-animal.js | play as an animal (PLAY, playable, playAs, playSteer, playEat, updPlay), earning cards by spotting and witnessing (cardSpot, cNote, cardWitness) |
+| 65-map-labels-settings-share.js | compact screen toggles (hl_mini, hl_rmini), continent/ocean/region names (BIGL, updBigLabels, showRegion, labelAt), Settings sheet (openSettings), share the view (shareView, ?v= links), `updLive` (once-per-frame live extras) |
 | 66-tap-info-cards.js | tap anything (spotCard, rayGlobe, BIOMEN/BIOMED), plant facts, Wikipedia links (WIKI, wikiURL), info cards (showEvent) |
 | 68-sound-favorites.js | sound (AudioContext, startSound, updSound), favorites (FAVS) |
 | 70-ui.js | toasts and the popup queue (toast, showT), sheets, HUD (updHud), info panel, place name, people/family tree, upcoming list, labels, LITE mode |
