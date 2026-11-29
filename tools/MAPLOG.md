@@ -1,5 +1,15 @@
 # Map log (cartographer job, newest first)
 
+## 2026-11-28 (late night): run type B (map accuracy): sharper mountains in five more ranges (upgrade 1, second part)
+- Type: B (map accuracy; rotation after A). Sentry (embergate/humanity-live): no issues in the last 24 h. HANDOFF graphics items: none quick (rivers over ice sheets, listed in an older entry, were already fixed).
+- What: five more 4 arc-minute elevation tiles for the close-up ground patch (same pipeline as the 2026-11-27 entry, table HRT in src/15-terrain.js): caucasus 39-45N 38-50E step 20 m (16 KB), tianshan 40-46N 68-90E step 25 (30 KB), japan 30-46N 128-146E step 12 (65 KB), nz 47-34S 165-179E step 12 (41 KB), alaska 58-66N 156-138W step 25 (33 KB). Total 185 KB, lazy (fetched only when the camera is below altitude 14 over one, after 3 Ma). Sea values are stored as 0, as before.
+- Check: the tiles put the peaks where they are: Elbrus 4,570 m, Pobeda/Tian Shan 6,090, Fuji area 2,209 (every 4th 1-arc-minute sample, so summits read low, as in the first six tiles), Aoraki/Mount Cook 2,750, Denali 5,644; corner cells over the Caspian, East China Sea and Tasman Sea are sea. Close-up screenshots of the Southern Alps now show the main divide and its glacial valleys instead of a smooth hump.
+- Source: NOAA NCEI ETOPO1 Ice Surface 1 arc-minute global relief (Amante & Eakins 2009, NOAA Tech. Memo NESDIS NGDC-24; public domain), via the NCEI THREDDS OPeNDAP server through the import queue.
+- Numbers: no per-frame work beyond the existing patch (+29k triangles, +1 draw call only while low over a tile, as for the first six). Steady JS ms/frame at alt 3 over the five peaks (software WebGL, noisy, before/after): Fuji 6.2/6.3, Elbrus 5.8/7.5, Cook 5.5/7.0, Denali 5.1/6.1, Tian Shan 4.0/3.0; the after-run includes the one-time patch build inside the window. First load: index.html +0.3 KB.
+- Smoke: new 2020 case loads each new tile, checks the tile chosen at each peak, peak heights and a sea corner.
+- Next: Pamir/Karakoram gap (38.5-41.5N between the himalaya and tianshan tiles), Scandinavia, Ethiopian highlands at higher step, Taiwan, Papua, Atlas, Zagros; ETOPO 2022 15 arc-second tiles for Everest, Mont Blanc, Fuji and Yosemite; slope tint on the patch.
+
+
 ## 2026-11-28 (night): run type A (planet look): real night lights from NASA Black Marble (planet look item 4, first part)
 - Type: A (planet look; rotation after C). Sentry (embergate/humanity-live): no issues in the last 24 h. HANDOFF graphics items: none quick (long build items).
 - Before: the night side showed only the 34,000 city points (round dots), so from space the modern night Earth had none of the real pattern (highway chains, the Nile, coasts, the US Midwest grid, the Trans-Siberian line).
