@@ -70,13 +70,17 @@ function makeGlobe(){
  CLD={cx,ci,N:CN,q:CN.filter((_,i)=>i%37===0).sort(),CB,key:'',t:0};cloudPaint(null);
  clouds=new THREE.Mesh(new THREE.SphereGeometry(R+3.2,128,64),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false,opacity:.5}));scene.add(clouds);setTimeout(loadCloudClim,2500);
  // cloud formations drift with the real wind belts (trade winds blow west in the tropics, westerlies blow east in mid-latitudes) and slowly form and break up (flow-map blend of two drifting copies)
- clouds.material.onBeforeCompile=sh=>{sh.uniforms.uCT={value:0};clouds.userData.u=sh.uniforms.uCT;sh.fragmentShader='uniform float uCT;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+ clouds.material.onBeforeCompile=sh=>{sh.uniforms.uCT={value:0};clouds.userData.u=sh.uniforms.uCT;sh.uniforms.cSun=ATMU.uSun;
+  // day and night are worked out per pixel from the real Sun direction, with a soft twilight band (about 20 degrees, sun from 7 degrees below
+  // to 10 above the horizon), so the terminator is a smooth curve instead of the jagged hard line the per-vertex lighting drew
+  sh.vertexShader='varying vec3 vCWN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCWN=normal;');
+  sh.fragmentShader='uniform float uCT;uniform vec3 cSun;varying vec3 vCWN;\n'+sh.fragmentShader.replace('#include <output_fragment>','float cDay=smoothstep(-.12,.18,dot(normalize(vCWN),cSun));outgoingLight=diffuseColor.rgb*(.05+.95*cDay);\n#include <output_fragment>').replace('#include <map_fragment>',`#ifdef USE_MAP
  float la=abs(vUv.y-.5);float w=mix(-1.,1.,smoothstep(.1,.18,la))*(1.-smoothstep(.36,.45,la)*.6);
  float p1=fract(uCT/150.),p2=fract(uCT/150.+.5);
  vec4 c1=texture2D(map,vec2(vUv.x+w*p1*.035,vUv.y+sin(vUv.x*25.+uCT*.01)*.004*p1));
  vec4 c2=texture2D(map,vec2(vUv.x+w*p2*.035,vUv.y));
  vec4 texelColor=mix(c1,c2,abs(2.*p1-1.));texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;
- diffuseColor.a*=.4+.6*clamp(dot(vLightFront,vec3(.333))*2.2,0.,1.);
+ diffuseColor.a*=.4+.6*smoothstep(-.12,.18,dot(normalize(vCWN),cSun));
 #endif`)};
  // stars
  const sg=new THREE.BufferGeometry(),sp=new Float32Array(4500);for(let i=0;i<1500;i++){const v=new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).normalize().multiplyScalar(2500);sp.set([v.x,v.y,v.z],i*3)}
