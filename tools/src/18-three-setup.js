@@ -6,6 +6,13 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x03050a);if(wind
 const camera=new THREE.PerspectiveCamera(55,1,.01,4000);
 const sun=new THREE.DirectionalLight(0xfff1dc,1.15);scene.add(sun);scene.add(sun.target);
 const amb=new THREE.AmbientLight(0x9aaad0,.46);scene.add(amb);const AMB_NIGHT=new THREE.Color(0x6a7fc0);
+// From space the night side of the Earth is close to black: only moonlight (and city lights) show. The ambient light lit every
+// part of the globe the same, so the night half looked navy blue. AMBK scales the ambient light per pixel on the night side of the
+// globe and the sea layer: 0.10 at new moon to 0.40 at full moon from space, unchanged near the ground (the moonlit ground view stays).
+const AMBK={value:1};
+function ambNP(sh){sh.uniforms.ambK=AMBK;sh.uniforms.ambSun=window.__ATMU?window.__ATMU.uSun:{value:new THREE.Vector3(1,0,0)};
+ sh.vertexShader='varying vec3 vAmbW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vAmbW=position;');
+ sh.fragmentShader='uniform float ambK;uniform vec3 ambSun;varying vec3 vAmbW;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=mix(ambK,1.,smoothstep(-.14,.08,dot(normalize(vAmbW),ambSun)));')}
 // Sunlight never reaches things on the night side of the planet: trees, animals and buildings near the surface lose direct sun
 // as their spot passes the terminator (no shadow maps needed; costs a few vertex ops).
 THREE.ShaderChunk.lights_lambert_vertex+=`
@@ -41,16 +48,16 @@ function makeGlobe(){
     vec4 d1=texture2D(detailMap,vUv*vec2(1536.,768.)),d2=texture2D(detailMap,vUv*vec2(192.,96.));
     float nearF=1.-smoothstep(2.,14.,dist),midF=1.-smoothstep(10.,90.,dist);
     float g=mix(1.,.78+.44*d1.r,nearF*.75)*mix(1.,.86+.28*d2.g,midF*.6);
-    diffuseColor.rgb*=mix(1.,g,land); diffuseColor.rgb+=land*nearF*(d1.b-.5)*.05; }`)};
+    diffuseColor.rgb*=mix(1.,g,land); diffuseColor.rgb+=land*nearF*(d1.b-.5)*.05; }`);ambNP(sh)};
  globe=new THREE.Mesh(globeGeo,gm);scene.add(globe);
- seaWater=new THREE.Mesh(new THREE.SphereGeometry(R-.01,256,128),new THREE.MeshPhongMaterial({color:0x1d5486,transparent:true,opacity:.32,specular:0x44556a,shininess:70,depthWrite:false}));seaWater.renderOrder=-1;/* drawn before the clouds: drawn after them it tinted every cloud over the sea blue-grey while clouds over land stayed white, so coastlines showed through thick cloud */seaWater.visible=SEAFLOOR;scene.add(seaWater);
+ seaWater=new THREE.Mesh(new THREE.SphereGeometry(R-.01,256,128),new THREE.MeshPhongMaterial({color:0x1d5486,transparent:true,opacity:.32,specular:0x44556a,shininess:70,depthWrite:false}));seaWater.renderOrder=-1;seaWater.material.onBeforeCompile=ambNP;/* drawn before the clouds: drawn after them it tinted every cloud over the sea blue-grey while clouds over land stayed white, so coastlines showed through thick cloud */seaWater.visible=SEAFLOOR;scene.add(seaWater);
  // atmosphere
  // Light scatters in the air: short (blue) wavelengths scatter most, so the sunlit limb glows blue; where sunlight crosses the long path
  // through the air at the terminator, blue is scattered away and the light left is orange-red; the night side has only faint airglow.
  const ATMU={uSun:{value:new THREE.Vector3(1,0,0)},uCam:{value:new THREE.Vector3()},uAlt:{value:1}};
  const atm=new THREE.Mesh(new THREE.SphereGeometry(R*1.03,96,48),new THREE.ShaderMaterial({uniforms:ATMU,transparent:true,side:THREE.BackSide,depthWrite:false,blending:THREE.AdditiveBlending,
-  vertexShader:'varying vec3 vN;varying vec3 vW;void main(){vN=normalize(normalMatrix*normal);vW=normalize((modelMatrix*vec4(position,1.)).xyz);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform vec3 uSun;varying vec3 vN;varying vec3 vW;void main(){float i=pow(clamp(.72-dot(vN,vec3(0,0,1.)),0.,1.),3.);float s=dot(vW,uSun);float day=smoothstep(-.3,.3,s);float tw=exp(-pow((s+.06)/.17,2.));vec3 c=mix(vec3(.30,.56,1.),vec3(1.,.48,.18),tw*.8)*(day*1.35+tw*.55)+vec3(.015,.02,.045);gl_FragColor=vec4(c*i*1.45,1.);}'}));
+  vertexShader:'varying vec3 vN;varying vec3 vW;varying vec3 vP;void main(){vN=normalize(normalMatrix*normal);vP=(modelMatrix*vec4(position,1.)).xyz;vW=normalize(vP);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 uSun;varying vec3 vN;varying vec3 vW;varying vec3 vP;void main(){vec3 rd=normalize(vP-cameraPosition);vec3 cp=cameraPosition+rd*max(dot(-cameraPosition,rd),0.);float b=length(cp);float ag=exp(-pow((b-102.35)/.32,2.))*smoothstep(.08,-.22,dot(cp/b,uSun))*smoothstep(106.,120.,length(cameraPosition));float i=pow(clamp(.72-dot(vN,vec3(0,0,1.)),0.,1.),3.);float s=dot(vW,uSun);float day=smoothstep(-.3,.3,s);float tw=exp(-pow((s+.06)/.17,2.));vec3 c=mix(vec3(.30,.56,1.),vec3(1.,.48,.18),tw*.8)*(day*1.35+tw*.55)+vec3(.015,.02,.045);gl_FragColor=vec4(c*i*1.45+vec3(.16,.62,.26)*ag*.55,1.);}'}));
  scene.add(atm);
  // horizon haze over the surface: the thicker air seen edge-on near the limb looks pale blue in daylight (fades out close to the ground)
  const haze=new THREE.Mesh(new THREE.SphereGeometry(R*1.004,128,64),new THREE.ShaderMaterial({uniforms:ATMU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
