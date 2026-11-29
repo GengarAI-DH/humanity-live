@@ -145,8 +145,13 @@ function cloudTick(force){if(!CLD||!CLM)return;const t=performance.now();if(!for
 function siteHS(s){const o=[];for(const a of[-.4,0,.4])for(const c of[-.4,0,.4])o.push(hAt0(s.lat+a,s.lon+c));return o}
 function siteHMoved(s){const h=siteHS(s),o=s.hs;s.hs=h;if(!o)return true;for(let i=0;i<9;i++)if(Math.abs(h[i]-o[i])>1e-5)return true;return false}
 // lat/lon of every globe vertex, worked out once (the same numbers ll() gives, without making 131,841 arrays per height update)
+// the same smooth normals as three.js computeVertexNormals for an indexed mesh, on the typed arrays (several times faster: no Vector3 per corner)
+function fastNormals(g){const ix=g.index,pa=g.attributes.position;if(!ix){g.computeVertexNormals();return}const P=pa.array,I=ix.array;let na=g.attributes.normal;if(!na||na.count!==pa.count){na=new THREE.BufferAttribute(new Float32Array(P.length),3);g.setAttribute('normal',na)}const Nn=na.array;Nn.fill(0);
+ for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,bx=P[b],by=P[b+1],bz=P[b+2],cx=P[c]-bx,cy=P[c+1]-by,cz=P[c+2]-bz,ax=P[a]-bx,ay=P[a+1]-by,az=P[a+2]-bz,nx=cy*az-cz*ay,ny=cz*ax-cx*az,nz=cx*ay-cy*ax;
+  Nn[a]+=nx;Nn[a+1]+=ny;Nn[a+2]+=nz;Nn[b]+=nx;Nn[b+1]+=ny;Nn[b+2]+=nz;Nn[c]+=nx;Nn[c+1]+=ny;Nn[c+2]+=nz}
+ for(let i=0;i<Nn.length;i+=3){const x=Nn[i],y=Nn[i+1],z=Nn[i+2],l=Math.sqrt(x*x+y*y+z*z);if(l>0){Nn[i]=x/l;Nn[i+1]=y/l;Nn[i+2]=z/l}}na.needsUpdate=true}
 let GLL=null;function globeLL(){if(GLL)return GLL;const n=DIRS.length/3;GLL=new Float64Array(n*2);for(let i=0;i<n;i++){const q=ll(DIRS[i*3],DIRS[i*3+1],DIRS[i*3+2]);GLL[i*2]=q[0];GLL[i*2+1]=q[1]}return GLL}
-function updGlobeHeights(){const p=globeGeo.attributes.position.array,L=globeLL();for(let i=0;i<p.length/3;i++){const x=DIRS[i*3],y=DIRS[i*3+1],z=DIRS[i*3+2];const la=L[i*2],lo=L[i*2+1];let r=R+hAt0(la,lo);if(SEAFLOOR&&r<R){r-=sdAt(la,lo)}p[i*3]=x*r;p[i*3+1]=y*r;p[i*3+2]=z*r}globeGeo.attributes.position.needsUpdate=true;globeGeo.computeVertexNormals();
+function updGlobeHeights(){const p=globeGeo.attributes.position.array,L=globeLL();for(let i=0;i<p.length/3;i++){const x=DIRS[i*3],y=DIRS[i*3+1],z=DIRS[i*3+2];const la=L[i*2],lo=L[i*2+1];let r=R+hAt0(la,lo);if(SEAFLOOR&&r<R){r-=sdAt(la,lo)}p[i*3]=x*r;p[i*3+1]=y*r;p[i*3+2]=z*r}globeGeo.attributes.position.needsUpdate=true;fastNormals(globeGeo);
  for(const s of S)if(s.built&&siteHMoved(s))s.dirty=true;if(HRP){const P=HRP;HRP=null;hrBuild(P.c,P.ci,P.cj)}}
 
 // geometry library

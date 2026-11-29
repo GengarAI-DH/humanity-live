@@ -271,7 +271,7 @@ function hrBuild(c,ci,cj){if(HRP)hrDrop();
  if(!hrMesh){const g=new THREE.BufferGeometry(),idx=[];for(let b=0;b<M-1;b++)for(let a=0;a<M-1;a++){const k=b*M+a;idx.push(k,k+M,k+1,k+1,k+M,k+M+1)}g.setIndex(idx);
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));hrMesh=new THREE.Mesh(g,globe.material);hrMesh.frustumCulled=false;scene.add(hrMesh)}
  else{hrMesh.geometry.attributes.position.array.set(pos);hrMesh.geometry.attributes.uv.array.set(uv);hrMesh.geometry.attributes.position.needsUpdate=hrMesh.geometry.attributes.uv.needsUpdate=true}
- hrMesh.geometry.computeVertexNormals();hrMesh.geometry.computeBoundingSphere();hrMesh.visible=true;hrRefit(P)}
+ fastNormals(hrMesh.geometry);hrMesh.geometry.computeBoundingSphere();hrMesh.visible=true;hrRefit(P)}
 function hrTick(dt){if(!globeGeo||(hrT-=dt)>0)return;hrT=.5;const c=cam.t,q=ll(c.x,c.y,c.z),t=simY>-3e6&&cam.alt<14?hrTile(q[0],q[1]):null;
  if(!t){if(HRP)hrDrop();return}const C=HRC[t[0]];if(!C){hrLoad(t);return}
  const ci=Math.round((q[1]+180)/HRST-HRN/2),cj=Math.round((90-q[0])/HRST-HRN/2);if(HRP&&HRP.c===C&&Math.abs(ci-HRP.ci)<=2&&Math.abs(cj-HRP.cj)<=2)return;hrBuild(C,ci,cj)}
