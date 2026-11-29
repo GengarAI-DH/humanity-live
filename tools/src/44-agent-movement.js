@@ -41,14 +41,15 @@ function updAgents(dt,T){const ba=bodyM.instanceMatrix.array,ha=headM.instanceMa
  bodyM.count=headM.count=n;bodyM.instanceMatrix.needsUpdate=headM.instanceMatrix.needsUpdate=true;
  bc.needsUpdate=hc.needsUpdate=true;colorsDirty=false}
 let boatN=0;
-function updAnimals(dt,T){GU.uT.value=T%1000;const aa=aniM.instanceMatrix.array,ca=carM.instanceMatrix.array;let na=0,nc=0;
+function updAnimals(dt,T){GU.uT.value=T%1000;const aa=aniM.instanceMatrix.array,ca=carM.instanceMatrix.array,CP=camera.position,FAR2=(QG.lvl===2||LITE?16:22)**2;let na=0,nc=0,cdA=false,cdC=false;
  for(const a of ANIMS){const s=S[a.s];if(!s.built)continue;
   if(a.w>0)a.w-=dt;else{const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);if(d<.003)pickAT(a,s);else{const sp=(a.dom===2?(a.type==='cart'?.02:a.type==='bike'?.035:.07):.012)*(a.spf||1),st=Math.min(d,sp*dt);a.x+=dx/d*st;a.z+=dz/d*st;a.y+=(a.ty-a.y)*Math.min(1,st/d);a.h=Math.atan2(dx,dz)}}
   const sh=Math.sin(a.h),ch=Math.cos(a.h),o=s.o,e=s.e,u=s.u,so=s.so;
   const px=o[0]+e[0]*a.x+so[0]*a.z+u[0]*a.y,py=o[1]+e[1]*a.x+so[1]*a.z+u[1]*a.y,pz=o[2]+e[2]*a.x+so[2]*a.z+u[2]*a.y;
-  a.wx=px;a.wy=py;a.wz=pz;
+  a.wx=px;a.wy=py;a.wz=pz;if((px-CP.x)**2+(py-CP.y)**2+(pz-CP.z)**2>FAR2)continue;
   if(a.type==='robot'){if(HUMN<homB.instanceMatrix.count){setInst(homB.instanceMatrix.array,HUMN*16,px,py,pz,u[0],u[1],u[2],e[0]*sh+so[0]*ch,e[1]*sh+so[1]*ch,e[2]*sh+so[2]*ch,1);for(let k=0;k<16;k++)homH.instanceMatrix.array[HUMN*16+k]=homB.instanceMatrix.array[HUMN*16+k];homB.instanceColor.setXYZ(HUMN,.86,.89,.92);homH.instanceColor.setXYZ(HUMN,.7,.74,.78);HUMN++}continue}
+  if(VEH.has(a.type)){if(nc<carM.instanceMatrix.count&&CSL[nc]!==a){CSL[nc]=a;_c.setHex(a.c);carM.instanceColor.setXYZ(nc,_c.r,_c.g,_c.b);cdC=true}}else if(na<aniM.instanceMatrix.count&&ASL[na]!==a){ASL[na]=a;_c.setHex(a.c);aniM.instanceColor.setXYZ(na,_c.r,_c.g,_c.b);cdA=true}
   if(VEH.has(a.type))setInst(ca,(nc++)*16,px,py,pz,u[0],u[1],u[2],e[0]*sh+so[0]*ch,e[1]*sh+so[1]*ch,e[2]*sh+so[2]*ch,realScale(a.type,'car',ANI[a.type][1]));
   else{gaitSet(aniM,na,a,dt,a.w>0?0:1,1);setInst(aa,(na++)*16,px,py,pz,u[0],u[1],u[2],e[0]*sh+so[0]*ch,e[1]*sh+so[1]*ch,e[2]*sh+so[2]*ch,realScale(a.type,'quad',ANI[a.type][1]),ANI[a.type][2]||1)}}
- aniM.count=na;carM.count=nc;aniM.instanceMatrix.needsUpdate=carM.instanceMatrix.needsUpdate=true}
+ aniM.count=na;carM.count=nc;aniM.instanceMatrix.needsUpdate=carM.instanceMatrix.needsUpdate=true;if(cdA)aniM.instanceColor.needsUpdate=true;if(cdC)carM.instanceColor.needsUpdate=true}
 
