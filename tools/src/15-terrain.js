@@ -128,7 +128,7 @@ function applyClimate(Y,force){
  const paleo=Y<-3e6,warm=clamp((Y-2000)/100,0,1);let sea=0,ice=0,g=0;
  if(paleo){const sig='p'+Math.floor(Y/4e5);if(!force&&CLIM.sig===sig)return false;if(!PDEM&&typeof loadPaleoDEM==='function'&&simY<-5e6)setTimeout(loadPaleoDEM,0);ICEK2=-1;CLIM={sig,sea:0,ice:0,g:0};paleoMap(Y)}
  else{if(Y<-70000){const ph=Math.sin(2*Math.PI*(Y+20000)/100000);ice=clamp(.45+.5*ph,0,1)*clamp((Y+3e6)/4e5,0,1);sea=ice*.1}else{sea=pw(SEA,Y);ice=pw(ICEF,Y);g=pw(GRN,Y)}
-  const ls=lakeSig(Y)+'|'+plvSig(Y);if(!force&&!CLIM.sig&&Math.abs(sea-CLIM.sea)<.004&&Math.abs(ice-CLIM.ice)<.04&&Math.abs(g-CLIM.g)<.08&&Math.abs(warm-(CLIM.w||0))<.05&&ls===CLIM.ls)return false;
+  const ls=lakeSig(Y)+'|'+plvSig(Y)+'|'+hlkSig(Y);if(!force&&!CLIM.sig&&Math.abs(sea-CLIM.sea)<.004&&Math.abs(ice-CLIM.ice)<.04&&Math.abs(g-CLIM.g)<.08&&Math.abs(warm-(CLIM.w||0))<.05&&ls===CLIM.ls)return false;
   ICEK2=Y>-23050?((1950-Y)/500):ice>.001?(1950-ICEY(ice))/500:-1;
   CLIM={sea,ice,g,w:warm,ls};EC.set(E0);bfs(k=>!!LAND[k],DIST);
   for(let k=0;k<N;k++){const j=(k/GW)|0,lat=latOf(j),E=E0[k],land=E>-sea;
@@ -208,16 +208,23 @@ const PLVL={bonneville:[[-28051,0],[-28050,1300],[-23050,1370],[-16060,1552],[-1
  lahontan:[[-28051,0],[-28050,1230],[-13550,1338],[-12550,1195],[-10050,1230],[-8550,1155],[-8549,0]],
  megachad:[[-13051,0],[-13050,282],[-9050,330],[-3050,330],[-2750,286],[-1950,283],[-1949,0]],
  bodele:[[-2751,0],[-2750,286],[950,168],[951,0]]};
+// drained lakes of the 19th-20th centuries (public/lakes19.json, lazy, ETOPO 2022 30 arc-second): Tulare Lake at its 1850s-60s extent
+// (about 1,750 km2; level set by the published area because the lake plain has since subsided) until the rivers feeding it were diverted
+// for irrigation, dry by 1898; Owens Lake at its 1,097 m (3,600 ft) shoreline until the Los Angeles Aqueduct opened in November 1913, dry by 1926.
+const HLKL={tulare:[[-28051,0],[-28050,63],[1870,63],[1898,54.5],[1898.01,0]],owens:[[-28051,0],[-28050,1097],[1913.85,1097],[1926,1083.5],[1926.01,0]]};
+let HLK=null,hlkT=0;function hlkLev(k,Y){return Y<-28100||Y>2030?0:pw(HLKL[k],Y)}
+function hlkSig(Y){if(Y<-28100||Y>1930)return 0;let s='';for(const k in HLKL)s+=Math.round(hlkLev(k,Y)/2)+',';return s}
+async function loadHLK(){if(hlkT)return;hlkT=1;try{const r=await fetch('lakes19.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z;g.hk=1}HLK=d;CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
 function plvLev(k,Y){return Y<-28100||Y>1000?0:pw(PLVL[k],Y)}
 function plvSig(Y){if(Y<-28100||Y>1000)return 0;let s='';for(const k in PLVL)s+=Math.round(plvLev(k,Y)/4)+',';return s}
 async function loadPluvial(){if(plvT)return;plvT=1;try{const r=await fetch('pluvial.json');if(!r.ok)return;const d=await r.json();for(const g of d.L){const b=atob(g.d),z=new Uint8Array(b.length);for(let i=0;i<b.length;i++)z[i]=b.charCodeAt(i);g.z=z}PLUV=d;CLIM.sig=null;applyClimate(simY,true)}catch(e){}}
 // flood fill from each lake's seed to its level (4-neighbour, inside the grid); returns 1 per filled grid cell
-function plvMask(g,Y){const W=g.w,H=g.h,m=new Uint8Array(W*H);let any=0;for(const sd of g.s){const lev=plvLev(sd[0],Y);if(!(lev>0))continue;const q=(lev-g.z0)/g.dz;
+function plvMask(g,Y){const W=g.w,H=g.h,m=new Uint8Array(W*H);let any=0;for(const sd of g.s){const lev=g.hk?hlkLev(sd[0],Y):plvLev(sd[0],Y);if(!(lev>0))continue;const q=(lev-g.z0)/g.dz;
   const i0=Math.round((sd[2]-g.b[2])/(g.b[3]-g.b[2])*(W-1)),j0=Math.round((g.b[1]-sd[1])/(g.b[1]-g.b[0])*(H-1));if(i0<0||j0<0||i0>=W||j0>=H||g.z[j0*W+i0]>=q)continue;
   const st=[j0*W+i0];m[st[0]]=1;any=1;while(st.length){const k=st.pop(),i=k%W,j=(k/W)|0;const nb=[i>0?k-1:-1,i<W-1?k+1:-1,j>0?k-W:-1,j<H-1?k+W:-1];for(const n of nb)if(n>=0&&!m[n]&&g.z[n]<q){m[n]=1;st.push(n)}}}
  return any?m:null}
-function plvPaint(Y){if(Y<-28100||Y>1000)return;if(!PLUV){if(typeof loadPluvial==='function')setTimeout(loadPluvial,0);return}
- for(const g of PLUV.L){const m=plvMask(g,Y);if(!m)continue;const W=g.w,H=g.h,b=g.b,x0=Math.floor((b[2]+180)/360*TW),x1=Math.ceil((b[3]+180)/360*TW),y0=Math.floor((90-b[1])/180*TH),y1=Math.ceil((90-b[0])/180*TH);
+function plvPaint(Y){if(Y<-28100||Y>1930)return;const GL=[];if(Y<=1000){if(PLUV)GL.push(...PLUV.L);else setTimeout(loadPluvial,0)}if(HLK)GL.push(...HLK.L);else setTimeout(loadHLK,0);
+ for(const g of GL){const m=plvMask(g,Y);if(!m)continue;const W=g.w,H=g.h,b=g.b,x0=Math.floor((b[2]+180)/360*TW),x1=Math.ceil((b[3]+180)/360*TW),y0=Math.floor((90-b[1])/180*TH),y1=Math.ceil((90-b[0])/180*TH);
   const id=tctx.getImageData(x0,y0,x1-x0,y1-y0),D=id.data,iw=x1-x0;
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let a=0;for(let s=0;s<4;s++){const lon=(x+.25+(s&1)*.5)/TW*360-180,lat=90-(y+.25+(s>>1)*.5)/TH*180,i=Math.round((lon-b[2])/(b[3]-b[2])*(W-1)),j=Math.round((b[1]-lat)/(b[1]-b[0])*(H-1));if(i>=0&&j>=0&&i<W&&j<H&&m[j*W+i])a+=.25}
    if(!a)continue;a*=.94;const p=((y-y0)*iw+(x-x0))*4;D[p]=D[p]*(1-a)+48*a;D[p+1]=D[p+1]*(1-a)+100*a;D[p+2]=D[p+2]*(1-a)+142*a}
