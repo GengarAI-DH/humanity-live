@@ -28,7 +28,6 @@ Everything you implement must be as correct as possible in every way: real posit
 ## cards
 - 2026-11-28: 11 animals are in public/species.json twice, as a p_ genus and as a named entry (Abditosaurus, Alcione, Arambourgiania, Barbaridactylus, Cretalamna, Halisaurus, Nanuqsaurus, Pararhabdodon, Rhabdodon, Scapanorhynchus, Simurghia), so each has two cards and spawns twice. Decide how to retire the p_ copy without breaking owned cards (e.g. map its card id to the named one). (species run)
 - 2026-11-27: public/heritage.json (1,270 UNESCO World Heritage Sites, 224 with Wikidata built/founded dates) is not read by tools/cards.js yet; sites in danger and the oldest built dates (Göbekli Tepe, Jericho, Çatalhöyük, Stonehenge) would make good cards. (content run)
-- 2026-11-27: public/sky.json (218 eclipses, comets, supernovae, transits of Venus, aurorae, meteor storms) is not read by tools/cards.js yet; its big entries (Halley returns, SN 1006/1054/1572/1604/1987A, Carrington Event, 2017/2024/2045 eclipses) would make good cards. (content run)
 - 2026-11-27: 648 of 2,934 cards in public/cards.json have no fact line (mostly milestones and events; 47 milestones now take facts from inventions.json). Teach tools/cards.js to take facts from the matching DISC/BIG entries or data files. (data checker)
 
 ## graphics, map, art, behavior, ecosystem, realism

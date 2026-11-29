@@ -42,7 +42,7 @@ const fmtY0 = y => y < 0 ? Math.round(-y) + ' BC' : 'AD ' + Math.round(y);
 const clean = n => String(n).replace(/\s*\(.*?\)\s*/g, ' ').trim();
 
 const cards = [], seen = new Set();
-// kind: an=animal pl=plant ev=event ms=milestone wo=wonder jr=journey ex=extinction st=storm lf=landform iv=invention wr=shipwreck tb=record tower lh=lighthouse
+// kind: an=animal pl=plant ev=event ms=milestone wo=wonder jr=journey ex=extinction st=storm lf=landform iv=invention wr=shipwreck tb=record tower lh=lighthouse sk=sky event
 function add(kind, key, name, year, rar, fact, wiki, extra) {
   const se = seasonOf(year);
   if (!se) return;
@@ -124,6 +124,15 @@ for (const w of (J('wrecks.json') || {}).w || []) {
 for (const e of (J('lighthouses.json') || {}).lh || []) {
   if (!e || !(e[0] < 1700) || !e[8]) continue;
   add('lh', e[1], e[1], e[0], e[0] < 1400 ? 4 : 3, `A lighthouse dating from ${fmtY0(e[0])}${e[4] ? ', closed in ' + fmtY0(e[4]) : ''}${e[7] && !/^Exting/.test(e[7]) ? '; its light: ' + e[7] : ''}${e[6] ? ', ' + Math.round(e[6]) + ' m above the sea' : ''}`, e[8] === 1 ? e[1] : e[8], 0);
+}
+// sky events (sky.json: NASA, ESA, NOAA and papers): great comets, naked-eye supernovae, transits of Venus, great aurorae, meteor storms and the named historic eclipses
+// (the long list of routine 1900-2100 eclipse paths stays card-free); the card is found when its info card opens, like any timeline event
+for (const e of (J('sky.json') || {}).sky || []) {
+  if (!e || typeof e[0] !== 'number' || !e[2] || e[3] == null) continue;
+  if (e[1] === 'eclipse' && /^(Predicted: )?(Total|Hybrid) solar eclipse of/.test(e[2])) continue;
+  if (!['eclipse', 'comet', 'supernova', 'transit', 'aurora', 'meteors'].includes(e[1])) continue;
+  if (cards.some(c => c[3] === e[2])) continue;
+  add('sk', e[2], e[2], e[0], e[1] === 'supernova' || /Carrington|Halley's Comet: first|closest-ever/.test(e[2]) ? 4 : 3, e[5] && e[5].length <= 220 ? e[5] : (e[5] || '').split(/(?<=\.) /)[0], e[6], 0);
 }
 // landforms
 for (const l of (J('landforms.json') || {}).lf || []) add('lf', l[2], l[9] || l[2], l[0], 2, l[7], l[8], 0);

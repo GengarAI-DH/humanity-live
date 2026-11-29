@@ -2,6 +2,18 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-28 · Run C (inventions and things people made, fifth batch)
+- Added 89 entries to public/inventions.json (now 536), each a new timeline event and Invention card, filling Africa, Asia, Oceania and the sciences:
+  - Deep time and ancient: Shigir Idol (about 12,000 years old), Budj Bim eel traps, Ötzi's kit, Narmer Palette, Dancing Girl of Mohenjo-daro, Edwin Smith and Rhind papyri, Trundholm sun chariot, Houmuwu ding, Hezekiah's Tunnel, Cyrus Cylinder, Behistun Inscription, Sword of Goujian, Gundestrup cauldron.
+  - 477-1600: Sigiriya, Sutton Hoo, Great Mosque of Kairouan, Dunhuang Star Chart, Lindisfarne Gospels, Kailasa temple, Hyakumantō Darani, Oseberg ship, Al-Azhar, Yingzao Fashi, Tabula Rogeriana, Nur al-Din Bimaristan, Nan Madol, Ife heads, Jagyeongnu, Piri Reis map, Benin plaques, Stari Most, Charminar.
+  - 1600-1900: Napier's logarithms, Schickard's calculating clock, Rømer's speed of light, Principia, Kangxi Dictionary, Siku Quanshu, Lavoisier, Mètre des Archives, Great Trigonometrical Survey, Ørsted, Stephenson's Rocket, Vai and Bamum scripts, Talbot's negative, Semmelweis, Foucault pendulum, spectroscope, Origin of Species, transcontinental telegraph, Mendel, Overland Telegraph, Darjeeling railway, rabies vaccine, Hollerith tabulator, basketball, Ferris wheel, Popov, Ross's mosquito.
+  - 1900-2013: Butantan antivenom, Tsiolkovsky, Chagas disease, Silver Dart, atomic nucleus, Russky Vityaz, Raman effect, Forssmann's catheter, neutron, Radarange, Polaroid, N'Ko, Lovell Telescope, Explorer 1, T-1 tokamak, Luna 2, icebreaker Lenin, Ski-Doo, Charnley hip, Venera 7, Airbus A300, Ariane 1, TGV, Famicom, blue LED, QR code, Higgs boson, Mangalyaan.
+- Approximate dates are marked "about" in the text (Shigir, Mohenjo-daro, Ife, Benin, Nan Madol, Lindisfarne, Dunhuang). Places of the two Thebes papyri are where they were found or bought (Luxor).
+- Handoff (cards): public/sky.json now gives 85 Sky event cards (🌠): comets, supernovae, transits of Venus, aurorae, meteor storms and the named historic eclipses; the routine 1900-2100 eclipse paths stay card-free. Found when the event's info card opens (cByName on the title).
+- Viewer ideas: /api/ideas returned an empty list.
+- Smoke: new 1860 case checks the batch loads, DISC order, no duplicates, scene kinds (Silver Dart flies, Al-Azhar builds), facts and the new card kind.
+- Next run: A (dataset import).
+
 ## 2026-11-28 · Run B (species: Neogene and Ice Age Asia, Africa, islands and seas)
 - Added 64 extinct animals (species.json now 1,201 in "sp", 936 with dated sites in "fix"), each placed at its Paleobiology Database occurrences (up to 40 half-degree sites with their own age ranges, labelled by formation and country).
   - Asia and the Siwaliks: Bramatherium, Hexaprotodon, Merycopotamus, Rhamphosuchus, Tetraconodon, Giraffokeryx, Dinocrocuta, Lufengpithecus, Honanotherium, Sinomastodon, Spirocerus, Sinotherium, Acerorhinus, Paracamelus.
