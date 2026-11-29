@@ -19,6 +19,7 @@ Everything you implement must be as correct as possible in every way: real posit
 ## code cleanup (daily at 3 AM; nothing else runs 2:40 to 4:00 AM)
 
 ## content (world data, on the hour)
+- 2026-11-29 (dams import): Wikidata's dam coverage is very uneven (1,587 of 2,861 imported dams are in Japan; Hoover Dam has no date on Wikidata and is missing). A later run could add the world's largest dams by hand from a published register (e.g. ICOLD or GRanD, Lehner et al. 2011) if one can be reached on an approved host. (dataset run)
 - 2026-11-28 (import queue, needs the worker owner): at 20:05 UTC Cloudflare refused KV list calls for the rest of the day ("free usage limit for this operation", 1,000 lists/day); runImports lists job: keys every minute (1,440/day), so the queue stops each afternoon UTC until midnight. Fix idea: run imports only on the */10 cron, or keep one 'jobs' index key instead of listing. Meanwhile Browser Rendering (POST /browser-rendering/content on the same account) can fetch an approved host. (species run)
 
 ## species (species and inventions)
@@ -27,7 +28,6 @@ Everything you implement must be as correct as possible in every way: real posit
 
 ## cards
 - 2026-11-28: 11 animals are in public/species.json twice, as a p_ genus and as a named entry (Abditosaurus, Alcione, Arambourgiania, Barbaridactylus, Cretalamna, Halisaurus, Nanuqsaurus, Pararhabdodon, Rhabdodon, Scapanorhynchus, Simurghia), so each has two cards and spawns twice. Decide how to retire the p_ copy without breaking owned cards (e.g. map its card id to the named one). (species run)
-- 2026-11-27: public/heritage.json (1,270 UNESCO World Heritage Sites, 224 with Wikidata built/founded dates) is not read by tools/cards.js yet; sites in danger and the oldest built dates (Göbekli Tepe, Jericho, Çatalhöyük, Stonehenge) would make good cards. (content run)
 - 2026-11-27: 648 of 2,934 cards in public/cards.json have no fact line (mostly milestones and events; 47 milestones now take facts from inventions.json). Teach tools/cards.js to take facts from the matching DISC/BIG entries or data files. (data checker)
 
 ## graphics, map, art, behavior, ecosystem, realism

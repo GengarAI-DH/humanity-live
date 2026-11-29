@@ -108,6 +108,23 @@ async function loadLighthouses(){if(LHL)return;LHL=1;try{const r=await fetch('li
  lhP.frustumCulled=false;lhP.onBeforeRender=rr=>{const u=lhP.material.uniforms;u.Yn.value=simY;u.pr.value=rr.getPixelRatio();u.al.value=clamp((30-cam.alt)/18,0,1);u.T.value=performance.now()/1000;u.S.value.copy(sunDir)};scene.add(lhP)}catch(e){console.warn('lighthouses',e)}}
 function lhTap(x,y){if(!lhP||!LH.length||cam.alt>=25)return false;const cp=camera.position.clone().normalize();let b=null,bd=18*18;for(const e of LH){if(simY<e[0]||e.U.dot(cp)<.1)continue;_v.copy(e.U).multiplyScalar(R+Math.max(0,hAt(e[2],e[3]))+.004).project(camera);if(_v.z>1)continue;const sx=(_v.x+1)/2*innerWidth,sy=(1-_v.y)/2*innerHeight,dd=(sx-x)**2+(sy-y)**2;if(dd<bd){bd=dd;b=e}}
  if(!b)return false;const L=lhRows(b);if(b[4]&&simY>=b[4])L.unshift(['Now','No longer in use']);showWikiThing(b[1],L,b[8]===1?b[1]:(b[8]||b[1]));return true}
+// ---- dams: 2,861 dams from Wikidata at their real sites (dams.json), shown from the year they entered service (or their inception date) until removed; tap for height, river and dates ----
+let DML=0,DM=[],dmP=null;
+function dmRows(e){const L=[[e[6]!=null?'In service from':'Dates from',fmtY(e[0],1)]];if(e[6]!=null)L.push(['Work began',fmtY(e[6],1)]);if(e[4])L.push(['Removed or failed',fmtY(e[4],1)]);
+ if(e[5])L.push(['Height','about '+Math.round(e[5])+' m']);if(e[7])L.push(['River',e[7]]);if(e[8])L.push(['Country today',e[8]]);
+ L.push(['Drawn','A small blue dot at the dam when you are close to the ground, from the year it dates from; the lake behind it is not drawn. Dates are Wikidata\'s service-entry date, or its inception date when no service date is recorded']);
+ L.push(['Source','Wikidata (dam items with a date and position: height, river, country)']);return L}
+async function loadDams(){if(DML)return;DML=1;try{const r=await fetch('dams.json');if(!r.ok)return;const j=await r.json();
+ for(const e of j.dm||[]){if(!e||typeof e[0]!=='number'||typeof e[2]!=='number'||typeof e[3]!=='number'||!e[1])continue;e.U=v3(e[2],e[3],1);DM.push(e)}
+ const n=DM.length,pos=new Float32Array(n*3),yr=new Float32Array(n*2);
+ DM.forEach((e,i)=>{const r=R+Math.max(0,hAt(e[2],e[3]))+.004;pos.set([e.U.x*r,e.U.y*r,e.U.z*r],i*3);yr[i*2]=e[0];yr[i*2+1]=e[4]||1e9});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('yr',new THREE.BufferAttribute(yr,2));
+ dmP=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{map:{value:DOTT()},Yn:{value:simY},pr:{value:1},al:{value:1}},transparent:true,depthWrite:false,
+  vertexShader:'attribute vec2 yr;uniform float Yn,pr,al;varying float vA;void main(){if(Yn<yr.x||Yn>=yr.y||al<.01){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}vA=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=3.5*pr;}',
+  fragmentShader:'uniform sampler2D map;varying float vA;void main(){float a=texture2D(map,gl_PointCoord).a;if(a<.05)discard;gl_FragColor=vec4(.45,.75,1.,a*vA*.85);}'}));
+ dmP.frustumCulled=false;dmP.onBeforeRender=rr=>{const u=dmP.material.uniforms;u.Yn.value=simY;u.pr.value=rr.getPixelRatio();u.al.value=clamp((20-cam.alt)/12,0,1)};scene.add(dmP)}catch(e){console.warn('dams',e)}}
+function dmTap(x,y){if(!dmP||!DM.length||cam.alt>=20)return false;const cp=camera.position.clone().normalize();let b=null,bd=16*16;for(const e of DM){if(simY<e[0]||e.U.dot(cp)<.1)continue;_v.copy(e.U).multiplyScalar(R+Math.max(0,hAt(e[2],e[3]))+.004).project(camera);if(_v.z>1)continue;const sx=(_v.x+1)/2*innerWidth,sy=(1-_v.y)/2*innerHeight,dd=(sx-x)**2+(sy-y)**2;if(dd<bd){bd=dd;b=e}}
+ if(!b)return false;const L=dmRows(b);if(b[4]&&simY>=b[4])L.unshift(['Now','Removed or failed']);showWikiThing(b[1],L,b[9]===1?b[1]:(b[9]||b[1]));return true}
 function fireQuake(q){const M=q[4],U=v3(q[2],q[3],1),t=`The ${q[1]} (M${M.toFixed(1)})${q[5]?', '+q[5]+' killed':''}`;EVLOC[t]=[q[2],q[3]];addEv(Math.floor(q[0]),t,null,false);
  toast(`<b>Earthquake: ${esc(q[1])}</b> · magnitude ${M.toFixed(1)}${q[5]?' · '+esc(q[5])+' killed':''}${q[6]?'<br>'+esc(q[6]):''}`,7000);if(U.angleTo(cam.t)<.5||cam.alt>30)quakeScene(U,{M,label:`${q[1]} · magnitude ${M.toFixed(1)}`,dur:50})}
 function startPlume(v){boom(.25);try{if(v.U||v.lat!==undefined){const U=v.U||v3(v.lat,v.lon,1);if(U.angleTo(cam.t)<.5||cam.alt>30)eruptScene(U,{vei:VEI[v.n]||5,dur:50,name:v.n})}}catch(e){}const g=new THREE.BufferGeometry(),n=60+((VEI[v.n]||5)*15),pos=new Float32Array(n*3);g.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.Points(g,new THREE.PointsMaterial({map:DOTT(),alphaTest:.02,color:0x8a8078,size:.35,transparent:true,opacity:.8,depthWrite:false}));m.frustumCulled=false;scene.add(m);
@@ -116,7 +133,7 @@ function updPlumes(dt){for(const v of VOLC){if(!v.done&&simY>=v.y){v.done=true;i
  while(qkI<QK.length&&simY>=QK[qkI][0]){const q=QK[qkI++];if(simY-q[0]<1&&!catching)try{if(q.nc)fireNCEI(q);else fireQuake(q)}catch(e){}}
  while(hzI<HZ.length&&simY>=HZ[hzI].y){const h=HZ[hzI++];if(simY-h.y<1&&!catching)try{fireHazard(h)}catch(e){}}
  if(!WHL&&simY>-12000)loadHeritage();
- if(!TBL&&simY>1850)loadTall();if(!LHL&&simY>-300)loadLighthouses();if(tbM)tbM.visible=simY>=1880&&cam.alt<40;
+ if(!TBL&&simY>1850)loadTall();if(!LHL&&simY>-300)loadLighthouses();if(!DML&&simY>150)loadDams();if(tbM)tbM.visible=simY>=1880&&cam.alt<40;
  while(tbI<TBE.length&&simY>=TBE[tbI][0]){const e=TBE[tbI++];if(simY-e[0]<1&&!catching)try{fireTall(e)}catch(x){}}
  while(whI<WHE.length&&simY>=WHE[whI][0]){const e=WHE[whI++];if(simY-e[0]<1&&!catching)try{fireHeritage(e)}catch(x){}}
  while(btI<BT.length&&simY>=BT[btI][0]){const e=BT[btI++];if(simY-e[0]<1&&!catching)try{fireBattle(e)}catch(x){}}

@@ -2,6 +2,17 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-29 · Run A (dataset import: Wikidata dams)
+- Imported public/dams.json: 2,861 dams (every Wikidata item that is an instance of dam, Q12323, or a subclass, with coordinates and an inception (P571) or service-entry (P729) date, and either an English Wikipedia article or a recorded height of 30 m or more; 2,726 with an article, 2,022 with a height, 8 with an end date). Fields: year (service entry, else inception), name, position, end date (P576), height (normalised to metres, kept only between 5 and 400 m), year work began (when before service entry), river, country, Wikipedia title. Loaded lazily once the world passes AD 150.
+  - Drawn as one GPU point each (small blue dot, only close to the ground), from its year until removed or failed; tap: dates, height, river, country, how it is drawn, source. Lakes behind dams are not drawn.
+  - Left out: 8 non-dams in the class (causeways, seawalls, a street, a bridge, an expressway, a storm barrier) and Iron Gate (dated 555, a gorge); heights under 5 m or over 400 m dropped as errors.
+  - Coverage is uneven (Wikidata): 1,587 in Japan, 196 US, 184 South Africa, 104 India; Hoover Dam has no date there and is missing. Noted in HANDOFF.
+- Handoff (cards): tools/cards.js now reads public/heritage.json: 86 UNESCO World Heritage Site cards (🏛️, kind wh): every site on the List in Danger (rarity 4) and cultural sites with a Wikidata date before AD 500 at century precision or better. Cards are dated to the inscription year (the date UNESCO gives) and found by tapping the site; the quiz asks when it was inscribed. Facts use the first sentence of UNESCO's own description. Handoff item closed.
+- Data access: the import queue did not pick up jobs within a few minutes; the SPARQL ran through Cloudflare Browser Rendering on query.wikidata.org (approved host), in two pages.
+- Viewer ideas: /api/ideas returned an empty list.
+- Smoke: new 1990 case checks the load, Three Gorges dates (work 1994, service 2003, 181 m), Grand Coulee 1941, the tap rows, the points buffer and the new card kind.
+- Next run: B (species).
+
 ## 2026-11-28 · Run C (inventions and things people made, fifth batch)
 - Added 89 entries to public/inventions.json (now 536), each a new timeline event and Invention card, filling Africa, Asia, Oceania and the sciences:
   - Deep time and ancient: Shigir Idol (about 12,000 years old), Budj Bim eel traps, Ötzi's kit, Narmer Palette, Dancing Girl of Mohenjo-daro, Edwin Smith and Rhind papyri, Trundholm sun chariot, Houmuwu ding, Hezekiah's Tunnel, Cyrus Cylinder, Behistun Inscription, Sword of Goujian, Gundestrup cauldron.

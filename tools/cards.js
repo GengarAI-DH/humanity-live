@@ -42,7 +42,7 @@ const fmtY0 = y => y < 0 ? Math.round(-y) + ' BC' : 'AD ' + Math.round(y);
 const clean = n => String(n).replace(/\s*\(.*?\)\s*/g, ' ').trim();
 
 const cards = [], seen = new Set();
-// kind: an=animal pl=plant ev=event ms=milestone wo=wonder jr=journey ex=extinction st=storm lf=landform iv=invention wr=shipwreck tb=record tower lh=lighthouse sk=sky event
+// kind: an=animal pl=plant ev=event ms=milestone wo=wonder jr=journey ex=extinction st=storm lf=landform iv=invention wr=shipwreck tb=record tower lh=lighthouse sk=sky event wh=World Heritage site
 function add(kind, key, name, year, rar, fact, wiki, extra) {
   const se = seasonOf(year);
   if (!se) return;
@@ -125,6 +125,16 @@ for (const e of (J('lighthouses.json') || {}).lh || []) {
   if (!e || !(e[0] < 1700) || !e[8]) continue;
   add('lh', e[1], e[1], e[0], e[0] < 1400 ? 4 : 3, `A lighthouse dating from ${fmtY0(e[0])}${e[4] ? ', closed in ' + fmtY0(e[4]) : ''}${e[7] && !/^Exting/.test(e[7]) ? '; its light: ' + e[7] : ''}${e[6] ? ', ' + Math.round(e[6]) + ' m above the sea' : ''}`, e[8] === 1 ? e[1] : e[8], 0);
 }
+// UNESCO World Heritage (heritage.json: UNESCO list + Wikidata): sites on the List in Danger and the oldest built sites (Wikidata date before AD 500, at least century precision)
+// become cards dated to the year they were inscribed (the one date UNESCO itself gives); found by tapping the site on the globe
+for (const e of (J('heritage.json') || {}).wh || []) {
+  if (!e || typeof e[0] !== 'number' || !e[1] || e[3] == null) continue;
+  const old = e[2] !== 'n' && e[10] != null && e[10] < 500 && e[11] >= 7;
+  if (!e[8] && !old) continue;
+  if (cards.some(c => c[3] === e[1] || (e[12] && c[7] === e[12]))) continue;
+  const d = String(e[6] || '').split(/(?<=[a-z0-9)]\.) (?=[A-Z])/)[0];
+  add('wh', e[1], e[1], e[0], e[8] ? 4 : 3, `A UNESCO World Heritage Site since ${e[0]} (${e[5]})${e[8] ? ', on the List of World Heritage in Danger' : ''}${d && d.length <= 200 ? '. ' + d.replace(/\.$/, '') : ''}`, e[12] || e[1], 0);
+}
 // sky events (sky.json: NASA, ESA, NOAA and papers): great comets, naked-eye supernovae, transits of Venus, great aurorae, meteor storms and the named historic eclipses
 // (the long list of routine 1900-2100 eclipse paths stays card-free); the card is found when its info card opens, like any timeline event
 for (const e of (J('sky.json') || {}).sky || []) {
@@ -171,7 +181,7 @@ for (const c of cards) {
     if (p) add2(mcq(r, 'About how far back does the fossil record of ' + nm + ' go?', fmtY(-p[2] * 1e6), Object.values(PLD).filter(o => o[2] / p[2] >= 1.6 || p[2] / o[2] >= 1.6).sort(() => r() - .5).map(o => fmtY(-o[2] * 1e6))));
   } else {
     const same = cards.filter(o => o[2] === c[2] && o[0] !== c[0]);
-    const qy = c[2] === 'ex' ? 'When did the last ' + nm.replace(/^Last /, '') + ' die out?' : ['wo', 'iv'].includes(c[2]) ? 'When does ' + nm + ' date from?' : 'When did this happen: “' + nm + '”?';
+    const qy = c[2] === 'ex' ? 'When did the last ' + nm.replace(/^Last /, '') + ' die out?' : ['wo', 'iv'].includes(c[2]) ? 'When does ' + nm + ' date from?' : c[2] === 'wh' ? 'When did ' + nm + ' become a UNESCO World Heritage Site?' : 'When did this happen: “' + nm + '”?';
     add2(mcq(r, qy, fmtY(c[5]), same.filter(o => far(o[5], c[5])).sort(() => r() - .5).map(o => fmtY(o[5]))));
     if (c[6] && c[6].length <= 170 && !/^A fossil plant/.test(c[6])) add2(mcq(r, 'Which fact belongs to ' + nm + '?', c[6], same.filter(o => o[6] && o[6].length <= 170 && o[6] !== c[6]).sort(() => r() - .5).map(o => o[6])));
   }
