@@ -1,6 +1,9 @@
 # Realism audit log (newest first)
 
-## 2026-11-28 (third run)
+## 2026-11-29 (plants, from the species/dataset run)
+Fixed: modern tree genera shown in the Late Cretaceous from old leaf records. Walnut (Juglans), ash (Fraxinus), poplar (Populus), willow (Salix), fig (Ficus), alder (Alnus), fir (Abies), sweetgum (Liquidambar), Sassafras, katsura (Cercidiphyllum) and laurel (Laurus) now start no earlier than 66 Ma; their Cretaceous Paleobiology Database records are leaf identifications made before modern revisions (many Cretaceous "Cercidiphyllum" leaves are now Trochodendroides, which is added as its own extinct plant). Abies and Salix start at 56 Ma (their earliest sites after the clip). Not done: a per-genus check of the accepted first appearance inside the Paleogene.
+
+
 Audited: Miocene South America / Patagonia (16 Ma; species table); Mesopotamia / Uruk and Babylon (3000 BCE; language and site tables); the whole species table for date and region errors. Also tried 260 Ma Permian South Africa, which is outside the world's span (starts 71.25 Ma), so the table has nothing there. Screenshots were not used this run; checks were against the data tables.
 Checked fine: Phorusrhacos 17-12 Ma, Thylacosmilus 9-3 Ma, Megatherium, Glyptodon, Macrauchenia, Toxodon; Late Cretaceous dinosaur ranges (Carnotaurus, Alamosaurus, Majungasaurus, Rajasaurus, Tarbosaurus); Mesopotamia languages (Sumerian and Akkadian, Aramaic, Arabic); founding years of about 40 major cities.
 Fixed:

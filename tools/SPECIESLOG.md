@@ -2,6 +2,19 @@
 
 Newest first. Runs rotate A → B → C: A = dataset import, B = species run, C = history and inventions run. (Older entries below used the earlier labels: their "Run A" is today's B, their "Run B" is today's C.)
 
+## 2026-11-29 · Run A (dataset import: Paleobiology Database plant fossils of the Paleogene)
+- Era: Paleogene (66-34 Ma, arrives Jan 26, 2027). Pulled the PBDB genus list of all vascular-plant occurrences in the Paleocene to Oligocene (1,507 genera, ranked by occurrence count), then 3,097 occurrences (72.2 Ma to today) for 33 chosen macrofossil genera, merged into 1,001 dated half-degree fossil sites (at most 80 per genus, Paleogene sites first) in species.json "plants" (now 93 plants, up from 60).
+  - Living genera: grape (Vitis), porcelain berry (Ampelopsis), Platycarya, climbing fern (Lygodium), dogwood (Cornus), hackberry (Celtis), Viburnum, tupelo (Nyssa), chain fern (Woodwardia), sumac (Rhus), mangrove fern (Acrostichum), sweetleaf (Symplocos), Meliosma, hardy rubber tree (Eucommia), Engelhardia, sweetfern (Comptonia), Lomatia, Dacrycarpus, Acmopyle, sensitive fern (Onoclea), cherry (Prunus), wheel wingnut (Cyclocarya), tulip tree (Liriodendron), Mastixia, Gymnostoma.
+  - Extinct genera: Macginitiea, Nordenskioldia, Zizyphoides, Trochodendroides, Dryophyllum, Chaetoptelea, Cruciptera, Palaeocarpinus.
+  - Living genera never start before 66 Ma (older records are leaf identifications now doubted); Vitis, Ampelopsis, Platycarya, Viburnum, Rhus, Symplocos, Eucommia, Engelhardia, Mastixia and Prunus start at 56 Ma (Eocene), where their fruits and seeds are accepted. Site ages are clipped to each range; sites outside it dropped.
+  - Skipped: pollen and spore form genera (Momipites, Proxapertites...), water plants (Azolla, Salvinia, Brasenia, Typha: the plant picker would put them on dry land), and genera whose Paleogene identifications are mostly leaves of doubtful placement (Pterocarya, Persea, Myrica, Aralia, Cissus, Rubus, Dombeya).
+  - Each has a fact line and a Wikipedia link in the plant tap card (PLANTF/PLANTW).
+- Handoff (species, realism): the 11 modern genera shown in the dinosaur era (Juglans, Fraxinus, Populus, Salix, Ficus, Alnus, Abies, Liquidambar, Sassafras, Cercidiphyllum, Laurus) now start no earlier than 66 Ma (Abies and Salix 56 Ma); 15 Cretaceous sites dropped. Logged in AUDIT.md; finer Paleogene start dates per genus still open.
+- Data access: PBDB was read through Cloudflare Browser Rendering (approved host); the summary was done on that side.
+- Viewer ideas: /api/ideas returned an empty list.
+- Smoke: new -50 Ma case checks the new plants load, no modern genus before 66 Ma, valid rows, facts, a plant picked in Eocene Oregon, and no grape, cherry, walnut or tupelo picked at 70 Ma.
+- Next run: B (species).
+
 ## 2026-11-29 · Run C (inventions and things people made, sixth batch)
 - Added 87 entries to public/inventions.json (now 623), each a new timeline event and Invention card, filling the Americas, Asia, Africa, Oceania, medicine and spaceflight:
   - Ancient: Royal Game of Ur, Plimpton 322, Phaistos Disc, Poverty Point, Dover boat, Hurrian Hymn, Tutankhamun's mask, Chavín de Huántar, Library of Ashurbanipal, Monte Albán, Nazca Lines.
